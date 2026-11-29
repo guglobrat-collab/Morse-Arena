@@ -113,8 +113,7 @@
       renderTop100();
     } catch (e) {}
   }
-
-  // Реальные реферальные ссылки
+  
   // Реальные реферальные ссылки
   function getRealRefUrl() {
     const botUser = (serverConfig.botUsername || '').replace(/^@/, '').trim();
