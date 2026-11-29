@@ -1,0 +1,3599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Морзе Арена | Morse Arena TMA</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #120f0c;
+      --bg-card: #1c1713;
+      --bg-panel: #14100d;
+      --accent: #e5a024;
+      --accent-glow: rgba(229, 160, 36, 0.35);
+      --text-main: #f6ebd8;
+      --text-muted: #9c8c74;
+      --danger: #e0524c;
+      --success: #4ec989;
+      --spark-color: #ffcc4d;
+      --font-mono: 'Courier New', Courier, monospace;
+    }
+    body.theme-sakura {
+      --bg-main: #10090e; --bg-card: #1c1018; --bg-panel: #140b11; --accent: #ff6ec7;
+      --accent-glow: rgba(255, 110, 199, 0.42); --text-main: #fcebf5;
+      --text-muted: #a87b97; --danger: #ff4757; --success: #55efc4; --spark-color: #ff99d6;
+    }
+    body.theme-cyber {
+      --bg-main: #060810; --bg-card: #0e1324; --bg-panel: #090d18; --accent: #00e5ff;
+      --accent-glow: rgba(0, 229, 255, 0.45); --text-main: #e6f7ff;
+      --text-muted: #6880a6; --danger: #ff2a85; --success: #00f59b; --spark-color: #00e5ff;
+    }
+    body.theme-specops {
+      --bg-main: #08100c; --bg-card: #101e17; --bg-panel: #0b1510; --accent: #34a867;
+      --accent-glow: rgba(52, 168, 103, 0.35); --text-main: #cfe3d8;
+      --text-muted: #5b7a69; --danger: #c94a4a; --success: #3cb371; --spark-color: #4ea874;
+    }
+    body.theme-magma {
+      --bg-main: #160a06; --bg-card: #241109; --bg-panel: #190c06; --accent: #eb6e1a;
+      --accent-glow: rgba(235, 110, 26, 0.4); --text-main: #f7e6dc;
+      --text-muted: #b07d62; --danger: #d93829; --success: #e6b85c; --spark-color: #ff9933;
+    }
+    body.theme-plasma {
+      --bg-main: #0b0615; --bg-card: #150d29; --bg-panel: #0e081c; --accent: #b066db;
+      --accent-glow: rgba(176, 102, 219, 0.42); --text-main: #ece0f5;
+      --text-muted: #84659e; --danger: #e03e8c; --success: #4cc9f0; --spark-color: #c77dff;
+    }
+    body.theme-royal {
+      --bg-main: #13070b; --bg-card: #210d14; --bg-panel: #17090e; --accent: #d43b61;
+      --accent-glow: rgba(212, 59, 97, 0.4); --text-main: #f0d8de;
+      --text-muted: #9e6270; --danger: #d96b27; --success: #d4af37; --spark-color: #e05a7a;
+    }
+    body.theme-diamond {
+      --bg-main: #070b12; --bg-card: #101826; --bg-panel: #0a101a; --accent: #bfefff;
+      --accent-glow: rgba(191, 239, 255, 0.42); --text-main: #f2fbff;
+      --text-muted: #7c9bb5; --danger: #ff5c77; --success: #6bf0c6; --spark-color: #e6f9ff;
+    }
+    body.theme-crimson {
+      --bg-main: #080808; --bg-card: #141212; --bg-panel: #0d0b0b; --accent: #ff3838;
+      --accent-glow: rgba(255, 56, 56, 0.42); --text-main: #f5ecec;
+      --text-muted: #8c7373; --danger: #ff6b35; --success: #4ec989; --spark-color: #ff4d4d;
+    }
+    body.theme-sapphire {
+      --bg-main: #050a16; --bg-card: #0c162d; --bg-panel: #080f20; --accent: #4791ff;
+      --accent-glow: rgba(71, 145, 255, 0.42); --text-main: #e6f0ff;
+      --text-muted: #6c85ad; --danger: #ff4769; --success: #38e4ae; --spark-color: #66a8ff;
+    }
+    body.theme-toxic {
+      --bg-main: #060a05; --bg-card: #0f170c; --bg-panel: #090f07; --accent: #b8ff2c;
+      --accent-glow: rgba(184, 255, 44, 0.38); --text-main: #effce0;
+      --text-muted: #768f5c; --danger: #ff4757; --success: #2ed573; --spark-color: #ccff4d;
+    }
+    body.theme-mint {
+      --bg-main: #051011; --bg-card: #0b1d1f; --bg-panel: #071416; --accent: #00f5d4;
+      --accent-glow: rgba(0, 245, 212, 0.42); --text-main: #e6fffb;
+      --text-muted: #66a39c; --danger: #ff5c77; --success: #38e4ae; --spark-color: #5fffe9;
+    }
+
+    a[href*="netlify.com"], iframe[src*="netlify"], div[class*="netlify"],
+    body > *:not(#app-root):not(#boot-screen):not(script):not(style) {
+      display: none !important; opacity: 0 !important; visibility: hidden !important;
+      pointer-events: none !important; height: 0 !important; width: 0 !important;
+    }
+
+    * {
+      box-sizing: border-box; margin: 0; padding: 0;
+      user-select: none; -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent !important; outline: none !important;
+    }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-main); color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #boot-screen {
+      position: fixed; inset: 0; z-index: 10000; background: #0c0a08;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 14px; padding: 20px; cursor: pointer;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #boot-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .boot-title {
+      font-size: 28px; font-weight: 900; letter-spacing: 8px;
+      color: var(--accent); text-shadow: 0 0 15px var(--accent-glow); font-family: var(--font-mono);
+    }
+    .boot-morse {
+      font-family: var(--font-mono); font-size: 20px; font-weight: 700;
+      color: var(--success); letter-spacing: 4px; min-height: 28px;
+    }
+    .boot-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); letter-spacing: 1px; }
+    .boot-bar-wrap {
+      width: 200px; height: 6px; background: rgba(255,255,255,0.08);
+      border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15);
+    }
+    .boot-bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.12s linear; }
+
+    #app-root {
+      display: flex; flex-direction: column; width: 100%; height: 100dvh;
+      overflow: hidden; position: relative; transition: background 0.25s, color 0.25s;
+    }
+
+    header {
+      background: var(--bg-card);
+      margin: 6px 10px 0;
+      padding: 7px 10px;
+      border-radius: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-bottom: 1.5px solid var(--accent);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+      flex-shrink: 0; gap: 6px; z-index: 20;
+    }
+    .profile-box { display: flex; align-items: center; gap: 7px; min-width: 0; cursor: pointer; }
+    .avatar-circle {
+      width: 36px; height: 36px; border-radius: 50%; background: #0b0907; border: 2px solid var(--accent);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+      color: var(--accent); position: relative; flex-shrink: 0; overflow: hidden; box-shadow: 0 0 8px var(--accent-glow);
+    }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-circle.vip-frame { border: 2px solid gold; box-shadow: 0 0 12px rgba(255, 215, 0, 0.8); }
+    .vip-crown { position: absolute; top: -7px; right: -5px; font-size: 11px; background: #000; border-radius: 50%; padding: 1px; }
+    .profile-info { display: flex; flex-direction: column; min-width: 0; }
+    .name-row { display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vip-tag { background: linear-gradient(90deg, #ffd700, #ff9900); color: #000; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 3px; }
+    .rank-badge { font-size: 10px; color: var(--accent); font-weight: 700; line-height: 1.15; }
+
+    .level-progress-box {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.42); padding: 4px 8px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.08); min-width: 82px; gap: 3px; cursor: pointer;
+    }
+    .level-label-row { display: flex; justify-content: space-between; width: 100%; font-size: 9px; font-weight: 800; color: var(--text-main); font-family: var(--font-mono); }
+    .level-bar-bg { width: 100%; height: 5px; background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; }
+    .level-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--success)); border-radius: 3px; transition: width 0.3s ease; }
+
+    .stats-bar { display: flex; gap: 5px; align-items: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+    .stat-pill {
+      background: rgba(0,0,0,0.42); padding: 5px 8px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.1); white-space: nowrap; cursor: pointer; font-family: var(--font-mono);
+    }
+    .settings-hex-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--accent); color: var(--accent);
+      width: 32px; height: 32px; padding: 0; border-radius: 9px; line-height: 0;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 0 6px var(--accent-glow); flex-shrink: 0;
+    }
+    .settings-hex-btn svg {
+      width: 17px; height: 17px; display: block;
+    }
+
+    main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+    .tab-view { display: none; flex-direction: column; gap: 8px; width: 100%; max-width: 100%; overflow-x: hidden; }
+    .tab-view.active { display: flex; }
+
+    #tab-arena.active { flex: 1; min-height: 0; }
+    .arena-play-card { flex: 1; display: flex; flex-direction: column; position: relative; min-height: 0; }
+    #morsePlayArea { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+    #morsePlayArea .morse-screen { flex: 1; min-height: 154px; display: flex; flex-direction: column; justify-content: space-between; }
+
+    #tab-top.active { flex: 1; min-height: 0; overflow: hidden; }
+    .top-card-full { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 8px; }
+    .top-card-full .leader-list { flex: 1; max-height: none; min-height: 0; overflow-y: auto; padding-right: 3px; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px; padding: 10px 11px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      width: 100%; max-width: 100%;
+    }
+    .card-title { font-size: 13px; font-weight: 800; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-shrink: 0; }
+    .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+    .btn {
+      flex: 1; padding: 9px 10px; border-radius: 10px !important;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.35);
+      color: var(--text-muted); font-weight: 700; font-size: 12px; cursor: pointer; text-align: center;
+      transition: transform 0.1s ease, background 0.18s ease, box-shadow 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      overflow: hidden; position: relative;
+    }
+    .btn.primary {
+      background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 82%, #000)) !important;
+      color: #0b0907 !important; font-weight: 800;
+      border-color: var(--accent) !important; box-shadow: 0 2px 12px var(--accent-glow) !important;
+    }
+    .btn.equipped-theme {
+      border-color: var(--success) !important; color: var(--success) !important;
+      background: rgba(78, 201, 137, 0.15) !important; font-weight: 800;
+    }
+    .btn.full-width { width: 100%; flex: 100%; padding: 11px; font-size: 13px; }
+    .btn:active { transform: scale(0.96); }
+    .btn.small { padding: 6px 10px; font-size: 11px; flex: unset; }
+
+    /* ОБЫЧНЫЙ ВИД КНОПОК СТИЛЕЙ В МАГАЗИНЕ (РОВНАЯ СЕТКА 2x6) */
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .themes-grid .btn {
+      width: 100%;
+      flex: unset;
+      min-height: 44px;
+      padding: 8px 6px;
+      font-size: 11.5px;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* БАННЕР-ЛЕНТА «СКОРО» НА КНОПКЕ КОТЛА */
+    #modePotBtn {
+      padding-left: 6px;
+      padding-right: 18px;
+    }
+    .soon-ribbon {
+      position: absolute;
+      top: 4px;
+      right: -19px;
+      width: 72px;
+      height: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      line-height: 1;
+      transform: rotate(28deg);
+      background: linear-gradient(90deg, #ffd000, #ff8c00);
+      color: #120c06;
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.45);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .btn.primary .soon-ribbon {
+      background: #140f0c;
+      color: #ffd700;
+      border-top-color: rgba(255, 215, 0, 0.65);
+      border-bottom-color: rgba(255, 215, 0, 0.65);
+    }
+
+    /* НИЖНИЕ КНОПКИ АРЕНЫ: КОМПАКТНОЕ «СЛОВО» В УЧЕНИЯХ И ПО ЦЕНТРУ В СВЯЗИ */
+    #arenaBottomControls {
+      display: flex;
+      gap: 7px;
+      align-items: stretch;
+      flex-shrink: 0;
+    }
+    #arenaBottomControls.link-centered {
+      justify-content: center;
+    }
+    #arenaBottomControls.link-centered .split-audio-btn {
+      flex: 0 1 260px;
+    }
+
+    .split-audio-btn {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      display: flex;
+      align-items: stretch;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--accent);
+      background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 82%, #000));
+      box-shadow: 0 2px 12px var(--accent-glow);
+    }
+    .split-btn-main, .split-btn-side {
+      border: none;
+      background: transparent;
+      color: #0b0907;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 0 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease;
+    }
+    .split-btn-main {
+      flex: 1;
+      white-space: nowrap;
+    }
+    .split-btn-side {
+      flex-shrink: 0;
+      padding: 0 10px;
+      background: rgba(0, 0, 0, 0.15);
+      border-left: 1.5px solid rgba(11, 9, 7, 0.35);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .split-btn-main:active { background: rgba(0, 0, 0, 0.14); }
+    .split-btn-side:active { background: rgba(0, 0, 0, 0.3); }
+
+    #skipWordBtn {
+      flex: 0 0 auto;
+      height: 40px;
+      padding: 0 11px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    /* ГОРИЗОНТАЛЬНЫЕ ШКАЛЫ ПРОГРЕССА ДЛЯ РЕЖИМА «СВЯЗЬ» */
+    .link-progress-stack {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .progress-wrap {
+      background: rgba(255,255,255,0.08);
+      height: 6px;
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .progress-fill.opp {
+      background: linear-gradient(90deg, #ff6b6b, var(--danger));
+    }
+
+    .mini-chip-btn {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mini-chip-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(229, 160, 36, 0.14);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .combo-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--success);
+      background: rgba(78, 201, 137, 0.12);
+      border: 1px solid rgba(78, 201, 137, 0.35);
+      padding: 3px 8px;
+      border-radius: 7px;
+      transition: all 0.2s ease;
+    }
+    .combo-pill.tier-2 {
+      color: #ffd166;
+      background: rgba(255, 209, 102, 0.14);
+      border-color: rgba(255, 209, 102, 0.5);
+    }
+    .combo-pill.tier-3 {
+      color: #ff9f43;
+      background: rgba(255, 159, 67, 0.16);
+      border-color: rgba(255, 159, 67, 0.6);
+      box-shadow: 0 0 8px rgba(255, 159, 67, 0.35);
+    }
+    .combo-pill.tier-4 {
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.18);
+      border-color: rgba(255, 107, 107, 0.7);
+      box-shadow: 0 0 10px rgba(255, 107, 107, 0.45);
+    }
+    .combo-pill.tier-max {
+      color: #0b0907;
+      background: linear-gradient(90deg, #ffd700, #ff6b00);
+      border-color: #fff3b0;
+      box-shadow: 0 0 14px rgba(255, 174, 0, 0.75);
+    }
+
+    .vs-banner {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(0,0,0,0.4); padding: 7px 10px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08); font-size: 11px; flex-shrink: 0;
+    }
+    .fighter-mini { display: flex; align-items: center; gap: 6px; }
+    .fighter-mini .avatar-circle { width: 28px; height: 28px; font-size: 12px; }
+
+    /* ТАКТИЧЕСКИЙ CRT ЭКРАН МОРЗЕ С ОСЦИЛЛОГРАФОМ */
+    .morse-screen {
+      background:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px),
+        radial-gradient(circle at center, #13100d 0%, #060504 100%);
+      background-size: 18px 18px, 18px 18px, 100% 100%;
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: center;
+      font-family: var(--font-mono);
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.85), 0 0 12px var(--accent-glow);
+      transition: background 0.12s, border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .morse-screen.flash {
+      box-shadow: inset 0 0 40px var(--accent), 0 0 20px var(--accent);
+      border-color: #fff;
+    }
+    .morse-screen.word-success {
+      border-color: var(--success);
+      box-shadow: 0 0 18px rgba(78,201,137,0.5), inset 0 0 22px rgba(78,201,137,0.28);
+    }
+    .morse-screen.error-shake {
+      border-color: var(--danger);
+      box-shadow: 0 0 18px rgba(224,82,76,0.5), inset 0 0 22px rgba(224,82,76,0.28);
+      animation: screenShake 0.3s ease;
+    }
+    @keyframes screenShake {
+      0% { transform: translateX(0); border-color: var(--danger); }
+      25% { transform: translateX(-6px); border-color: var(--danger); }
+      75% { transform: translateX(6px); border-color: var(--danger); }
+      100% { transform: translateX(0); border-color: var(--accent); }
+    }
+
+    #oscilloscopeCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.38;
+      z-index: 1;
+    }
+
+    .screen-top-bar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .screen-phase-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-align: left;
+    }
+    .signal-lamp {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3a3228;
+      border: 1px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+      transition: background 0.06s ease, box-shadow 0.06s ease;
+    }
+    .signal-lamp.on {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent), 0 0 18px #fff;
+    }
+    .screen-toggles {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .screen-center-box {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: auto 0;
+      padding: 4px 0;
+    }
+
+    .reward-toast {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%) translateY(-45px);
+      background: var(--bg-card); border: 1px solid var(--success); color: var(--success);
+      font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 20px; z-index: 30;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.85); opacity: 0; pointer-events: none; white-space: nowrap;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .reward-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .reward-toast.error { border-color: var(--danger); color: var(--danger); }
+
+    .target-word {
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+      gap: 5px; margin-bottom: 6px; min-height: 32px;
+    }
+    .letter-tile {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 27px; height: 31px; padding: 0 6px; border-radius: 7px; font-size: 18px; font-weight: 900;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .letter-tile.done {
+      background: rgba(78,201,137,0.18); border-color: var(--success); color: var(--success);
+    }
+    .letter-tile.active {
+      background: rgba(229,160,36,0.16); border: 1.5px solid var(--accent); color: var(--text-main);
+      transform: scale(1.08); box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .letter-tile.space-tile { min-width: 12px; background: transparent; border: none; }
+
+    .morse-code-display {
+      font-size: 19px; color: var(--accent); min-height: 24px; letter-spacing: 3px; font-weight: 900;
+      text-shadow: 0 0 10px var(--accent-glow);
+    }
+    .mnemonic-hint-display {
+      font-size: 11px; color: var(--text-muted); min-height: 16px; margin-top: 2px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .mnemonic-hint-display strong { color: var(--text-main); }
+    .user-input-display {
+      font-size: 20px; color: var(--success); min-height: 24px; margin-top: 2px;
+      letter-spacing: 4px; font-weight: 900;
+    }
+
+    .letter-timer-wrap {
+      width: 65%; height: 3px; margin: 4px auto 0; background: rgba(255,255,255,0.06);
+      border-radius: 2px; overflow: hidden;
+    }
+    .letter-timer-bar { width: 0%; height: 100%; background: var(--success); }
+
+    /* НИЖНЯЯ ПАНЕЛЬ ЭКРАНА С ЭКВАЛАЙЗЕРОМ СТРОГО ПО ЦЕНТРУ */
+    .screen-bottom-bar {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      font-size: 10px;
+      color: var(--text-muted);
+      padding-top: 4px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    #wpmDisplay { text-align: left; white-space: nowrap; }
+    #freqDisplay { text-align: right; white-space: nowrap; }
+    .radio-wave-bars {
+      justify-self: center;
+      display: flex; justify-content: center; align-items: flex-end; gap: 3px; height: 10px; opacity: 0.75;
+    }
+    .wave-bar { width: 3px; height: 3px; border-radius: 2px; background: var(--accent); transition: height 0.08s ease; }
+    .radio-wave-bars.transmitting .wave-bar:nth-child(odd) { height: 10px; background: var(--success); }
+    .radio-wave-bars.transmitting .wave-bar:nth-child(even) { height: 6px; }
+
+    /* 3D ТЕЛЕГРАФНЫЕ КЛЮЧИ */
+    .keyer-container { display: flex; gap: 10px; position: relative; flex-shrink: 0; margin-top: auto; }
+    .telegraph-btn {
+      flex: 1; height: 100px; border-radius: 16px !important;
+      -webkit-mask-image: -webkit-radial-gradient(white, black); isolation: isolate;
+      border: 1.5px solid var(--accent);
+      background: radial-gradient(circle at 50% 35%, rgba(229,160,36,0.2) 0%, #17130f 80%);
+      color: var(--text-main); font-size: 28px; font-weight: 900;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 4px 14px var(--accent-glow);
+      touch-action: manipulation; position: relative; overflow: hidden;
+      transition: transform 0.06s ease, background 0.08s ease, box-shadow 0.06s ease;
+    }
+    .telegraph-btn span {
+      font-size: 11px; font-weight: 700; color: var(--text-muted); margin-top: 4px;
+      letter-spacing: 0.5px; pointer-events: none;
+    }
+    .key-led {
+      position: absolute; top: 10px; right: 12px; width: 7px; height: 7px;
+      border-radius: 50%; background: rgba(255,255,255,0.18);
+      pointer-events: none; transition: all 0.08s ease;
+    }
+    .telegraph-btn.pressed {
+      transform: translateY(3px) scale(0.98);
+      background: var(--accent); color: #000;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.6), 0 0 20px var(--accent-glow);
+    }
+    .telegraph-btn.pressed span { color: #111; }
+    .telegraph-btn.pressed .key-led { background: #fff; box-shadow: 0 0 8px #fff; }
+
+    body.theme-cyber .telegraph-btn.pressed {
+      background: linear-gradient(135deg, #00e5ff, #ff2a85); color: #000; border-color: #fff;
+      box-shadow: 0 0 25px #00e5ff, inset 0 0 12px #fff;
+    }
+    body.theme-diamond .telegraph-btn.pressed {
+      background: linear-gradient(135deg, #ffffff, #9be7ff); color: #05101a; border-color: #fff;
+      box-shadow: 0 0 24px rgba(191, 239, 255, 0.8), inset 0 0 12px #fff;
+    }
+    body.theme-sakura .telegraph-btn.pressed {
+      background: linear-gradient(135deg, #ffd1ec, #ff6ec7); color: #1a0612; border-color: #fff;
+      box-shadow: 0 0 24px rgba(255, 110, 199, 0.75), inset 0 0 12px #fff;
+    }
+    body.theme-mint .telegraph-btn.pressed {
+      background: linear-gradient(135deg, #b8fff5, #00f5d4); color: #041716; border-color: #fff;
+      box-shadow: 0 0 24px rgba(0, 245, 212, 0.75), inset 0 0 12px #fff;
+    }
+
+    .cyber-ripple {
+      position: absolute; border-radius: 50%; border: 2px solid #fff; background: rgba(0,229,255,0.4);
+      transform: scale(0); animation: cyberPulse 0.45s ease-out forwards; pointer-events: none;
+    }
+    @keyframes cyberPulse { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(2.6); opacity: 0; } }
+
+    .spark-particle {
+      position: fixed; width: 7px; height: 7px; border-radius: 50%; background: var(--spark-color);
+      box-shadow: 0 0 10px var(--spark-color), 0 0 20px #fff; pointer-events: none; z-index: 9999;
+      animation: sparkFly 0.6s ease-out forwards;
+    }
+    @keyframes sparkFly { 0% { transform: translate(0,0) scale(1.3); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; } }
+
+    .floating-gain {
+      position: fixed; top: 44px; right: 18px; font-size: 12px; font-weight: 900;
+      color: var(--success); text-shadow: 0 2px 8px #000; pointer-events: none; z-index: 9800;
+      animation: floatUpFade 1.1s ease-out forwards;
+    }
+    @keyframes floatUpFade { 0% { transform: translateY(8px); opacity: 0; } 20% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-22px); opacity: 0; } }
+
+    textarea, input[type="text"], input[type="number"] {
+      width: 100%; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px; padding: 8px; color: var(--text-main); font-size: 13px; font-family: inherit;
+    }
+
+    /* АКАДЕМИЯ И ЖЁСТКО ЗАФИКСИРОВАННЫЙ ПО ЦЕНТРУ СПРАВОЧНИК (4 КОЛОНКИ) */
+    .academy-subnav {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .academy-subpanel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .academy-subpanel.active {
+      display: flex;
+    }
+
+    .dict-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .dict-item {
+      background: rgba(0,0,0,0.32);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 8px;
+      padding: 4px 2px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-width: 0;
+      overflow: hidden;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .dict-item:active { transform: scale(0.95); }
+    .dict-item.playing { border-color: var(--accent); background: var(--accent-glow); }
+    .dict-top-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 3px;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .dict-item strong {
+      font-size: 13px;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+    .dict-item code {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-main);
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dict-item small {
+      font-size: 8.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      line-height: 1.15;
+    }
+
+    .intercept-tape {
+      background: #060504;
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 3px;
+      box-shadow: inset 0 0 14px rgba(0,0,0,0.8);
+    }
+
+    .leader-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+    .leader-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.04); padding: 7px 10px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08); font-size: 12px; flex-shrink: 0;
+    }
+    .leader-row.top-1 { border-color: rgba(255, 215, 0, 0.55); background: linear-gradient(90deg, rgba(255, 215, 0, 0.14), rgba(255,255,255,0.03)); }
+    .leader-row.top-2 { border-color: rgba(192, 192, 192, 0.45); background: linear-gradient(90deg, rgba(192, 192, 192, 0.11), rgba(255,255,255,0.03)); }
+    .leader-row.top-3 { border-color: rgba(205, 127, 50, 0.5); background: linear-gradient(90deg, rgba(205, 127, 50, 0.12), rgba(255,255,255,0.03)); }
+    .leader-row.me { border: 1.5px solid var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .leader-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .rank-num { width: 34px; font-weight: 800; color: var(--accent); font-size: 12px; flex-shrink: 0; }
+    .leader-sub { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+
+    .my-rank-footer {
+      margin-top: 4px; padding: 8px 10px; border-radius: 10px;
+      background: rgba(0, 0, 0, 0.55); border: 1px solid var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow); display: flex;
+      align-items: center; justify-content: space-between; font-size: 12px;
+      flex-shrink: 0; cursor: pointer;
+    }
+
+    .badge-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .badge-box {
+      background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 9px; padding: 7px 4px; text-align: center; font-size: 9.5px; opacity: 0.5;
+      line-height: 1.2; cursor: pointer; transition: transform 0.1s ease, border-color 0.2s ease, opacity 0.2s ease;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .badge-box:active { transform: scale(0.96); }
+    .badge-box.unlocked { opacity: 1; border-color: var(--accent); background: var(--accent-glow); }
+    .badge-box.tier-vip.unlocked { border-color: gold; box-shadow: 0 0 8px rgba(255, 215, 0, 0.35); }
+    .badge-box.tier-king.unlocked { border-color: gold; background: linear-gradient(135deg, rgba(255,215,0,0.22), rgba(0,0,0,0.5)); }
+    .badge-icon { font-size: 15px; line-height: 1; }
+    .badge-title-txt { font-weight: 800; color: var(--text-main); word-break: break-word; }
+    .badge-reward-tag { font-size: 8.5px; font-weight: 800; color: var(--success); font-family: var(--font-mono); }
+    .badge-box.unlocked .badge-reward-tag { color: gold; }
+
+    /* ЭКРАН ПОИСКА СОПЕРНИКА С БОЛЬШИМ ВРАЩАЮЩИМСЯ РАДАРОМ-СКАНЕРОМ */
+    .loader-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.92);
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      gap: 14px; z-index: 50; border-radius: 12px; font-family: var(--font-mono); padding: 16px; text-align: center;
+    }
+    .loader-overlay.active { display: flex; }
+
+    .radar-scanner {
+      position: relative;
+      width: min(56vw, 200px);
+      height: min(56vw, 200px);
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: radial-gradient(circle, rgba(255,255,255,0.035) 0%, rgba(0,0,0,0.88) 100%);
+      box-shadow: 0 0 28px var(--accent-glow), inset 0 0 24px var(--accent-glow);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .radar-scanner::before {
+      content: '';
+      position: absolute;
+      inset: 17%;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .radar-scanner::after {
+      content: '';
+      position: absolute;
+      inset: 34%;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .radar-cross-h, .radar-cross-v {
+      position: absolute;
+      background: rgba(255,255,255,0.12);
+    }
+    .radar-cross-h { top: 50%; left: 0; right: 0; height: 1px; transform: translateY(-50%); }
+    .radar-cross-v { left: 50%; top: 0; bottom: 0; width: 1px; transform: translateX(-50%); }
+    .radar-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 270deg,
+        var(--accent-glow) 330deg,
+        var(--accent) 360deg
+      );
+      animation: radarSpin 1.8s linear infinite;
+    }
+    .radar-center-dot {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent), 0 0 18px #fff;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+    }
+    .radar-blip {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 12px var(--success);
+      opacity: 0;
+      z-index: 2;
+      animation: radarBlip 1.8s ease-out infinite;
+    }
+    .radar-blip.b1 { top: 23%; left: 66%; animation-delay: 0.35s; }
+    .radar-blip.b2 { top: 69%; left: 28%; animation-delay: 1.15s; }
+    .radar-blip.b3 { top: 58%; left: 72%; animation-delay: 0.72s; }
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes radarBlip {
+      0%, 100% { opacity: 0; transform: scale(0.5); }
+      18% { opacity: 1; transform: scale(1.25); }
+      55% { opacity: 0; transform: scale(0.85); }
+    }
+
+    .modal-overlay, .custom-alert-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      display: none; justify-content: center; align-items: center; z-index: 1000; padding: 14px;
+      cursor: pointer;
+    }
+    .custom-alert-overlay { z-index: 9500; backdrop-filter: blur(3px); }
+    .custom-alert-overlay.preview-mode {
+      background: rgba(0,0,0,0.42);
+      backdrop-filter: blur(1px);
+    }
+    .modal-overlay.open, .custom-alert-overlay.open { display: flex; }
+    .modal-box, .custom-alert-box {
+      background: var(--bg-card); border: 2px solid var(--accent); border-radius: 16px;
+      width: 100%; max-width: 420px; max-height: 90dvh; overflow-y: auto; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 25px var(--accent-glow);
+      cursor: default;
+    }
+    .custom-alert-box { max-width: 330px; text-align: center; padding: 16px 15px; gap: 12px; }
+    .custom-alert-title { font-size: 14px; font-weight: 800; color: var(--accent); font-family: var(--font-mono); }
+    .custom-alert-text { font-size: 13px; color: var(--text-main); line-height: 1.45; white-space: pre-line; }
+
+    .id-card-box {
+      background: linear-gradient(135deg, rgba(0,0,0,0.75), rgba(255,255,255,0.05));
+      border: 1px solid var(--accent); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+
+    nav { background: var(--bg-card); display: flex; border-top: 1px solid rgba(255,255,255,0.1); padding: 6px 0; flex-shrink: 0; }
+    .nav-btn { flex: 1; background: none; border: none; color: var(--text-muted); font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    .nav-btn.active { color: var(--accent); font-weight: 700; }
+    .nav-icon { font-size: 17px; }
+  </style>
+</head>
+<body>
+  <div id="boot-screen" onclick="this.classList.add('hidden')">
+    <div class="boot-title">П Р И В Е Т</div>
+    <div class="boot-morse" id="bootMorseText">.</div>
+    <div class="boot-bar-wrap"><div class="boot-bar-fill" id="bootBarFill"></div></div>
+    <div class="boot-sub">НАСТРОЙКА ЧАСТОТЫ МОРЗЕ АРЕНЫ...</div>
+  </div>
+  <script>
+    (function() {
+      const target = '.... . .-.. .-.. ---';
+      const mEl = document.getElementById('bootMorseText');
+      const bEl = document.getElementById('bootBarFill');
+      const scr = document.getElementById('boot-screen');
+      let i = 0;
+      const t = setInterval(() => {
+        i++;
+        if (mEl) mEl.innerText = target.slice(0, i);
+        if (bEl) bEl.style.width = Math.min(100, Math.round((i / target.length) * 100)) + '%';
+        if (i >= target.length) {
+          clearInterval(t);
+          setTimeout(() => { if (scr) scr.classList.add('hidden'); }, 150);
+        }
+      }, 50);
+      setTimeout(() => { clearInterval(t); if (scr) scr.classList.add('hidden'); }, 1500);
+    })();
+  </script>
+
+  <div id="app-root">
+    <header>
+      <div class="profile-box" onclick="toggleProfileModal(true)">
+        <div class="avatar-circle" id="headerAvatar">
+          <span id="headerAvatarText">M</span>
+          <span class="vip-crown" id="headerVipCrown" style="display:none;">👑</span>
+        </div>
+        <div class="profile-info">
+          <div class="name-row">
+            <span id="playerName">M'r R</span>
+            <span class="vip-tag" id="headerVipTag" style="display:none;">VIP</span>
+          </div>
+          <div class="rank-badge" id="rankBadge">Новичок<br>(0 MMR)</div>
+        </div>
+      </div>
+
+      <div class="level-progress-box" onclick="openLevelStatsModal()">
+        <div class="level-label-row">
+          <span id="headerLevelText">УР. 1</span>
+          <span id="headerXpPercent">0%</span>
+        </div>
+        <div class="level-bar-bg"><div class="level-bar-fill" id="headerLevelBar"></div></div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill" onclick="requestTabSwitch('shop', document.querySelectorAll('.nav-btn')[4])">
+          🪙 <span id="coinsVal">350</span>
+        </div>
+        <button class="settings-hex-btn" onclick="toggleSettingsModal(true)" aria-label="Настройки">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ВКЛАДКА 1: АРЕНА -->
+      <section id="tab-arena" class="tab-view active">
+        <div class="card" style="flex-shrink:0;">
+          <div class="card-title">
+            <span>⚔️ Частоты Арены</span>
+            <span class="combo-pill" id="comboText">COMBO x1.0</span>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="modeTrainBtn" onclick="requestSwitchMode('train')">🛡️ Учения</button>
+            <button class="btn" id="modeLinkBtn" onclick="requestSwitchMode('link')">📡 Связь</button>
+            <button class="btn" id="modePotBtn" onclick="requestSwitchMode('pot')">🔥 Котёл<span class="soon-ribbon">скоро</span></button>
+          </div>
+          <div id="practiceCardBlock" style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.3); padding:6px 9px; border-radius:9px; border:1px dashed var(--accent); font-size:11px; gap:6px;">
+            <span id="practiceStatusText">📻 <strong>Практика:</strong> 0/5 (12ч)</span>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              <button class="btn small" onclick="requestSwitchMode('sprint')" style="padding:5px 8px;">⚡ 45с</button>
+              <button class="btn small primary" id="practiceBtn" onclick="requestSwitchMode('practice')">Сводка</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- КОТЁЛ (В РАЗРАБОТКЕ) -->
+        <div class="card" id="potLobbyCard" style="display:none; border-color:var(--accent); flex-shrink:0; text-align:center; padding:18px 14px;">
+          <div class="card-title" style="color:var(--accent); justify-content:center; font-size:15px;">
+            <span>🔥 Котёл (в разработке)</span>
+          </div>
+          <p style="font-size:12px; color:var(--text-main); line-height:1.5;">
+            🔥 Режим «Котёл» — скоростные матчи среди случайных игроков со ставками в валюте Telegram Stars ⭐. Побеждает и забирает банк самый быстрый!
+          </p>
+        </div>
+
+        <div class="card arena-play-card" id="arenaPlayCard">
+          <div class="loader-overlay" id="matchLoader">
+            <div class="radar-scanner" aria-label="Сканирование радара">
+              <div class="radar-cross-h"></div>
+              <div class="radar-cross-v"></div>
+              <div class="radar-sweep"></div>
+              <div class="radar-blip b1"></div>
+              <div class="radar-blip b2"></div>
+              <div class="radar-blip b3"></div>
+              <div class="radar-center-dot"></div>
+            </div>
+            <div style="font-size:13px; color:var(--accent); font-weight:700;" id="loaderStatusText">📡 ПОИСК СОПЕРНИКА В ЭФИРЕ...</div>
+            <div style="font-size:11px; color:var(--text-muted);" id="loaderSubText">Сканирование частоты под ваш уровень...</div>
+            <button class="btn small" onclick="cancelMatchSearch()" style="margin-top:2px;">✕ Отменить поиск</button>
+          </div>
+
+          <div class="vs-banner" id="vsBannerBox" style="display:none;">
+            <div class="fighter-mini">
+              <div class="avatar-circle" id="arenaMyAvatar">M</div>
+              <div>
+                <div style="font-weight:700;"><span id="arenaMyName">M'r R</span>: <strong id="myScore" style="color:var(--accent);">0</strong></div>
+              </div>
+            </div>
+            <div id="matchStatus" style="color:var(--accent); font-weight:800; font-size:11px; text-align:center;">⏱️ ГОТОВ</div>
+            <div class="fighter-mini" style="text-align:right;">
+              <div>
+                <div style="font-weight:700;"><span id="oppName">Максим</span>: <strong id="oppScore" style="color:var(--danger);">0</strong></div>
+                <div id="oppMmrText" style="font-size:9px; color:var(--text-muted);">15 MMR (УР. 1)</div>
+              </div>
+              <div class="avatar-circle" id="oppAvatar">М</div>
+            </div>
+          </div>
+
+          <div class="vs-banner" id="soloModeBanner" style="display:none; justify-content:space-between;">
+            <span id="soloModeTitle" style="font-weight:800; color:var(--accent);">⚡ СПРИНТ</span>
+            <span id="soloModeTimer" style="font-family:var(--font-mono); font-weight:800; color:var(--success);">⏱️ 45 сек</span>
+            <button class="btn small" onclick="requestSwitchMode('train')" style="padding:3px 8px; font-size:10px;">В Учения</button>
+          </div>
+
+          <div id="morsePlayArea">
+            <!-- ДВЕ ГОРИЗОНТАЛЬНЫЕ ШКАЛЫ ПРОГРЕССА (ТОЛЬКО В РЕЖИМЕ «СВЯЗЬ»: ВЕРХНЯЯ МОЯ, НИЖНЯЯ СОПЕРНИКА) -->
+            <div class="link-progress-stack" id="linkProgressBars">
+              <div class="progress-wrap"><div class="progress-fill" id="myProgress"></div></div>
+              <div class="progress-wrap"><div class="progress-fill opp" id="oppProgress"></div></div>
+            </div>
+
+            <div class="morse-screen" id="morseScreen">
+              <canvas id="oscilloscopeCanvas"></canvas>
+              <div class="reward-toast" id="rewardToast">🛡️ +15 🪙 | +5 MMR</div>
+
+              <div class="screen-top-bar">
+                <div class="screen-phase-wrap">
+                  <span class="signal-lamp" id="signalLamp"></span>
+                  <span id="phaseLabel">🛡️ УЧЕНИЯ • ТРЕНИРОВКА</span>
+                </div>
+                <div class="screen-toggles">
+                  <button type="button" class="mini-chip-btn active" id="mnemonicToggleBtn" onclick="toggleMnemonicHint()">🎵 Напев</button>
+                  <button type="button" class="mini-chip-btn" id="blindModeBtn" onclick="toggleBlindMode()">🎧 Перехват x1.25</button>
+                </div>
+              </div>
+
+              <div class="screen-center-box">
+                <div class="target-word" id="targetWord">ОКЕАН</div>
+                <div class="morse-code-display" id="targetMorse">— — —</div>
+                <div class="mnemonic-hint-display" id="targetMnemonic">🎵 Напев: <strong>оо-коо-лоо</strong></div>
+                <div class="user-input-display" id="userMorseInput"></div>
+                <div class="letter-timer-wrap"><div class="letter-timer-bar" id="letterTimerBar"></div></div>
+              </div>
+
+              <div class="screen-bottom-bar">
+                <span id="wpmDisplay">СКОРОСТЬ: 12 WPM</span>
+                <div class="radio-wave-bars" id="radioWaveBars">
+                  <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                  <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                  <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                </div>
+                <span id="freqDisplay">CW 600 Hz</span>
+              </div>
+            </div>
+
+            <div id="keyer2Btn" class="keyer-container">
+              <button class="telegraph-btn" id="btnDot" onpointerdown="handleKeyVisual(this, '.', event)" onpointerup="releaseKeyVisual(this)" onpointerleave="releaseKeyVisual(this)">
+                <div class="key-led"></div>
+                •<span>ТОЧКА (DOT)</span>
+              </button>
+              <button class="telegraph-btn" id="btnDash" onpointerdown="handleKeyVisual(this, '-', event)" onpointerup="releaseKeyVisual(this)" onpointerleave="releaseKeyVisual(this)">
+                <div class="key-led"></div>
+                —<span>ТИРЕ (DASH)</span>
+              </button>
+            </div>
+
+            <div id="keyer1Btn" class="keyer-container" style="display:none;">
+              <button class="telegraph-btn" id="btnSingle" onpointerdown="singleKeyDown(this, event)" onpointerup="singleKeyUp(this, event)" onpointerleave="releaseKeyVisual(this)">
+                <div class="key-led"></div>
+                • / —<span>ТАП = ТОЧКА | УДЕРЖАНИЕ (&gt;0.15с) = ТИРЕ</span>
+              </button>
+            </div>
+
+            <div id="arenaBottomControls">
+              <div class="split-audio-btn" id="splitAudioBtn">
+                <button type="button" class="split-btn-main" onclick="playTargetAudio()">🔊 Прослушать эфир</button>
+                <button type="button" class="split-btn-side" id="speedToggleBtn" onclick="cycleAudioSpeed()">⏩ 1.0x</button>
+              </div>
+              <button type="button" class="btn" id="skipWordBtn" onclick="skipTargetWord()">🔄 Слово</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 2: ТОП-100 (НА ВСЮ ВЫСОТУ) -->
+      <section id="tab-top" class="tab-view">
+        <div class="card top-card-full">
+          <div class="card-title">
+            <span>🏆 Мировой Топ-100 Радистов</span>
+            <span id="myRankPlaceBanner" onclick="scrollToMyRank()" style="font-size:12px; color:var(--success); cursor:pointer; background:rgba(78,201,137,0.12); padding:3px 8px; border-radius:6px; border:1px solid rgba(78,201,137,0.35);">Место: #301</span>
+          </div>
+          <div class="leader-list" id="topLeaderList"></div>
+          <div class="my-rank-footer" id="myRankFooter" onclick="scrollToMyRank()"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: РЕФЕРАЛЫ -->
+      <section id="tab-refs" class="tab-view">
+        <div class="card">
+          <div class="card-title">
+            <span>👥 Радио-Братство (Рефералы)</span>
+            <span style="font-size:12px; color:var(--success);">Приглашено: <strong id="refCountText">0</strong></span>
+          </div>
+          <p style="font-size:11px; color:var(--text-muted);">За каждого принятого друга вы получаете <strong>+70 🪙</strong> и повышаете уровень достижения <strong>«Реферал LVL»</strong>.</p>
+          <div class="row">
+            <button class="btn primary" onclick="inviteFriendRef()">📲 Пригласить друга (+70 🪙)</button>
+            <button class="btn" onclick="copyRefLink()">🔗 Скопировать ссылку</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📡 Друзья в эфире</div>
+          <div class="leader-list" id="refFriendsList"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 4: АКАДЕМИЯ -->
+      <section id="tab-academy" class="tab-view">
+        <div class="academy-subnav">
+          <button type="button" class="btn primary" id="acadSubBtnDict" onclick="switchAcademySubTab('dict')">📚 Алфавит</button>
+          <button type="button" class="btn" id="acadSubBtnIntercept" onclick="switchAcademySubTab('intercept')">🕵️ Перехват эфира</button>
+          <button type="button" class="btn" id="acadSubBtnCipher" onclick="switchAcademySubTab('cipher')">✉️ Шифратор</button>
+        </div>
+
+        <div id="acadPanelDict" class="academy-subpanel active">
+          <div class="card">
+            <div class="card-title">
+              <span>📚 Справочник с напевами (Тап = Звук)</span>
+              <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
+                <button type="button" class="btn small" id="acadLangQuickBtn" onclick="toggleLang()" style="padding:5px 8px;">🌐 RU</button>
+                <button type="button" class="btn small primary" onclick="requestSwitchMode('sprint')" style="padding:5px 8px;">⚡ Спринт 45с</button>
+              </div>
+            </div>
+            <div class="dict-grid" id="academyGrid"></div>
+          </div>
+        </div>
+
+        <div id="acadPanelIntercept" class="academy-subpanel">
+          <div class="card">
+            <div class="card-title">
+              <span>🕵️ Радиоперехват эфира (Дешифровка)</span>
+              <span style="font-size:11px; color:var(--accent);">Перехватов: <strong id="interceptSolvedVal">0</strong></span>
+            </div>
+            <p style="font-size:11px; color:var(--text-muted);">
+              Расшифруйте перехваченный сигнал без подсказок и получите <strong>+50 🪙 и +20 MMR</strong>!
+            </p>
+            <div class="intercept-tape" id="interceptMorseTape">• • &nbsp; • • • &nbsp; • — • • &nbsp; • —</div>
+            <div class="row">
+              <input type="text" id="interceptGuessInput" placeholder="Введите слово дешифровки..." style="flex:1;">
+              <button type="button" class="btn small" onclick="playInterceptAudio()">🔊 Эфир</button>
+              <button type="button" class="btn small" onclick="generateInterceptMission()">🔄</button>
+            </div>
+            <button type="button" class="btn primary full-width" onclick="checkInterceptGuess()">🔓 Расшифровать радиограмму (+50 🪙 | +20 MMR)</button>
+          </div>
+        </div>
+
+        <div id="acadPanelCipher" class="academy-subpanel">
+          <div class="card">
+            <div class="card-title">
+              <span>✉️ Шифратор (Текст ↔ Морзе)</span>
+              <button type="button" class="mini-chip-btn" id="spyGiftToggleBtn" onclick="toggleSpyGiftAttach()">🎁 Тайник +10 🪙: ВЫКЛ</button>
+            </div>
+            <textarea id="cipherTextInput" rows="2" placeholder="Введите текст..." oninput="encodeTextToMorse()"></textarea>
+            <textarea id="cipherMorseInput" rows="2" placeholder="Код Морзе через пробел..." oninput="decodeMorseToText()"></textarea>
+            <div class="row">
+              <button class="btn" onclick="playCipherMorse()">🔊 Озвучить</button>
+              <button class="btn" onclick="copyCipherMorse()">📋 Копировать</button>
+              <button class="btn primary" onclick="shareSecretMessage()">📤 В Telegram</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 5: МАГАЗИН -->
+      <section id="tab-shop" class="tab-view">
+        <div class="card" style="border-color:gold;">
+          <div class="card-title" style="color:gold;">
+            <span>👑 VIP-Статус (3 месяца)</span>
+            <span id="vipStatusLabel" style="font-size:11px;">Не активен</span>
+          </div>
+          <p style="font-size:11px; color:var(--text-muted);">Действует <strong>3 месяца (90 дней)</strong>. Открывает стиль <strong>«⚡ Киберпанк»</strong>, золотую корону 👑, достижение VIP (<strong>+200 🪙</strong>) и повышенные награды: <strong>+25 🪙 / +6 MMR</strong> в Учениях и <strong>+35 🪙 / +23 MMR</strong> в Связи!</p>
+          <div class="row">
+            <button class="btn primary full-width" id="buyVipBtn" onclick="buyVipStatus()">💳 Купить VIP на 3 мес. (299 ₽)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🎨 Стили за монеты (500 🪙)</span>
+          </div>
+          <div class="themes-grid" id="shopThemesGrid"></div>
+        </div>
+
+        <div class="card">
+          <button class="btn full-width" style="border-color:var(--accent); color:var(--accent);" onclick="subscribeSponsorChannel()">
+            📢 Подписаться на канал игры (+100 🪙 и медаль +45 🪙)
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ЛИЧНАЯ КАРТОЧКА -->
+    <div class="modal-overlay" id="profileModal" onclick="if (event.target === this) toggleProfileModal(false)">
+      <div class="modal-box">
+        <div class="card-title">
+          <span>🪪 Личная карточка</span>
+          <button class="btn small" onclick="toggleProfileModal(false)">✕ Закрыть</button>
+        </div>
+        <div class="id-card-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; color:var(--accent); font-weight:800;">🪪 АККАУНТ РАДИСТА</span>
+            <span style="font-family:var(--font-mono); font-size:12px; background:#000; padding:2px 6px; border-radius:6px; border:1px solid var(--accent);" id="cardPlayerId">#MA-000000</span>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="avatar-circle" id="cardAvatar" style="width:44px; height:44px; font-size:18px;">M</div>
+            <div style="font-size:12px; line-height:1.5;">
+              <div>Ник: <strong id="cardName">M'r R</strong> <span id="cardVipBadge" class="vip-tag" style="display:none;">VIP</span></div>
+              <div>В эфире с: <strong id="cardRegDate">02.11.2026</strong></div>
+            </div>
+          </div>
+          <div class="row" style="background:rgba(0,0,0,0.4); padding:7px; border-radius:8px; font-size:11px; text-align:center;">
+            <div style="flex:1;">Побед<br><strong id="cardWins" style="color:var(--accent);">0</strong></div>
+            <div style="flex:1;">Слов<br><strong id="cardWords" style="color:var(--accent);">0</strong></div>
+            <div style="flex:1;">Рейтинг<br><strong id="cardMmr" style="color:gold;">0</strong></div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:10px;">
+          <div class="card-title" style="font-size:12px;">
+            <span>🎖️ Достижения радиста</span>
+            <span id="profileAchCount" style="font-size:11px; color:var(--success);">0 / 18</span>
+          </div>
+          <div class="badge-grid" id="profileAchievementsGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ -->
+    <div class="modal-overlay" id="settingsModal" onclick="if (event.target === this) toggleSettingsModal(false)">
+      <div class="modal-box">
+        <div class="card-title">
+          <span>⚙️ Настройки</span>
+          <button class="btn small" onclick="toggleSettingsModal(false)">✕ Закрыть</button>
+        </div>
+
+        <div class="card" style="padding:10px;">
+          <div class="card-title" style="font-size:12px;">🕹️ Режим ввода Морзе</div>
+          <button class="btn full-width primary" id="keyModeBtn" onclick="toggleKeyMode()">🕹️ 2 кнопки (Скоростной)</button>
+          <div style="font-size:10px; color:var(--text-muted); text-align:center; line-height:1.35;">
+            Классический ввод (1 кнопка) даёт <strong style="color:var(--success);">+20% 🪙</strong> и <strong style="color:var(--accent);">+5% MMR</strong> к наградам
+          </div>
+        </div>
+        <div class="card" style="padding:10px;">
+          <div class="card-title" style="font-size:12px;">🌐 Язык и Звук</div>
+          <button class="btn full-width primary" id="langBtn" onclick="toggleLang()">🌐 Алфавит: RU</button>
+          <button class="btn full-width" id="soundModeBtn" onclick="toggleSoundMode()" style="margin-top:6px;">🔊 Звук ключа: ВКЛ</button>
+          <button class="btn full-width" id="staticNoiseBtn" onclick="toggleStaticNoise()" style="margin-top:6px;">📻 Шум рации: ВЫКЛ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ОКНО: ПРОСЧЁТ УРОВНЯ И MMR -->
+    <div class="modal-overlay" id="levelStatsModal" onclick="if (event.target === this) closeLevelStatsModal()">
+      <div class="modal-box" style="text-align:center;">
+        <div class="card-title">
+          <span>📊 Просчёт уровня и MMR</span>
+          <button class="btn small" onclick="closeLevelStatsModal()">✕ Закрыть</button>
+        </div>
+        <div style="font-size:24px; font-weight:900; color:var(--accent);" id="modalLvlTitle">УРОВЕНЬ 1</div>
+        <div style="font-size:12px; color:var(--text-muted);">Формула: каждые 250 MMR = +1 уровень</div>
+        <div style="background:rgba(0,0,0,0.4); padding:10px; border-radius:10px; font-size:12px; line-height:1.65; text-align:left;">
+          <div>📡 Общий рейтинг: <strong id="modalMmrVal" style="color:gold;">0 MMR</strong></div>
+          <div>📈 Прогресс уровня: <strong id="modalLvlProgress" style="color:var(--success);">0 / 250 MMR (0%)</strong></div>
+          <div>🎯 До следующего уровня: <strong id="modalLvlRemain" style="color:var(--accent);">250 MMR</strong></div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:4px;" id="modalLvlHint">Нужно ~13 побед в «Связи» или ~50 слов в «Учениях»</div>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); line-height:1.45;">
+          Ранги радистов:<br>
+          Новичок (0+) • Опытный (600+) • Мастер (1200+) • Флагман (2000+)
+        </div>
+        <button class="btn primary full-width" onclick="closeLevelStatsModal()">Понятно</button>
+      </div>
+    </div>
+
+    <!-- КАСТОМНОЕ ОКНО УВЕДОМЛЕНИЙ И ПОДТВЕРЖДЕНИЙ -->
+    <div class="custom-alert-overlay" id="customAlertOverlay" onclick="if (event.target === this && !alertLockBackdrop) closeCustomAlert()">
+      <div class="custom-alert-box">
+        <div class="custom-alert-title" id="customAlertTitle">📡 РАДИОГРАММА</div>
+        <div class="custom-alert-text" id="customAlertText">Сообщение эфира</div>
+        <div class="row" id="customAlertButtons">
+          <button class="btn primary full-width" onclick="closeCustomAlert()">Принято (ОК)</button>
+        </div>
+      </div>
+    </div>
+
+    <nav>
+      <button class="nav-btn active" onclick="requestTabSwitch('arena', this)"><span class="nav-icon">⚔️</span><span>Арена</span></button>
+      <button class="nav-btn" onclick="requestTabSwitch('top', this)"><span class="nav-icon">🏆</span><span>Топ-100</span></button>
+      <button class="nav-btn" onclick="requestTabSwitch('refs', this)"><span class="nav-icon">👥</span><span>Рефералы</span></button>
+      <button class="nav-btn" onclick="requestTabSwitch('academy', this)"><span class="nav-icon">📚</span><span>Академия</span></button>
+      <button class="nav-btn" onclick="requestTabSwitch('shop', this)"><span class="nav-icon">🛒</span><span>Магазин</span></button>
+    </nav>
+  </div>
+
+  <script>
+    const cleanForeignNodes = () => {
+      Array.from(document.body.children).forEach(el => {
+        if (el.id !== 'app-root' && el.id !== 'boot-screen' && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE') el.remove();
+      });
+    };
+    new MutationObserver(cleanForeignNodes).observe(document.body, { childList: true });
+    window.addEventListener('load', cleanForeignNodes);
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    let tgUserName = "M'r R";
+    let tgUserId = null;
+    let tgPhotoUrl = '';
+    try {
+      if (tg) {
+        tg.ready(); tg.expand();
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+          tgUserName = tg.initDataUnsafe.user.first_name || "M'r R";
+          tgUserId = tg.initDataUnsafe.user.id;
+          tgPhotoUrl = tg.initDataUnsafe.user.photo_url || '';
+        }
+      }
+    } catch (e) {}
+
+    let previewThemeClass = null;
+    function startThemePreview(themeKey) {
+      previewThemeClass = themeKey;
+      document.body.className = themeKey || '';
+      const overlay = document.getElementById('customAlertOverlay');
+      if (overlay) overlay.classList.add('preview-mode');
+    }
+    function stopThemePreview() {
+      if (previewThemeClass !== null) {
+        previewThemeClass = null;
+        document.body.className = state.theme || '';
+      }
+      const overlay = document.getElementById('customAlertOverlay');
+      if (overlay) overlay.classList.remove('preview-mode');
+    }
+
+    let pendingConfirmCallback = null;
+    let pendingCancelCallback = null;
+    let alertLockBackdrop = false;
+
+    function showCustomAlert(message, title = '📡 РАДИОГРАММА', onOk = null, okText = 'ОК', lockBackdrop = false) {
+      const overlay = document.getElementById('customAlertOverlay');
+      if (!overlay) return;
+      pendingConfirmCallback = onOk;
+      pendingCancelCallback = null;
+      alertLockBackdrop = lockBackdrop;
+      document.getElementById('customAlertTitle').innerText = title;
+      document.getElementById('customAlertText').innerText = message;
+      document.getElementById('customAlertButtons').innerHTML = `<button class="btn primary full-width" onclick="confirmCustomAction()">${okText}</button>`;
+      overlay.classList.add('open');
+    }
+
+    function showCustomConfirm(message, onConfirm, title = '⚡ ПОДТВЕРЖДЕНИЕ', confirmText = 'Подтвердить', cancelText = 'Отмена', onCancel = null, highlightConfirm = false, lockBackdrop = false) {
+      const overlay = document.getElementById('customAlertOverlay');
+      if (!overlay) return;
+      pendingConfirmCallback = onConfirm;
+      pendingCancelCallback = onCancel;
+      alertLockBackdrop = lockBackdrop;
+      document.getElementById('customAlertTitle').innerText = title;
+      document.getElementById('customAlertText').innerText = message;
+      if (highlightConfirm) {
+        document.getElementById('customAlertButtons').innerHTML = `
+          <button class="btn" onclick="cancelCustomAction()">${cancelText}</button>
+          <button class="btn primary" onclick="confirmCustomAction()">${confirmText}</button>
+        `;
+      } else {
+        document.getElementById('customAlertButtons').innerHTML = `
+          <button class="btn" onclick="confirmCustomAction()">${confirmText}</button>
+          <button class="btn primary" onclick="cancelCustomAction()">${cancelText}</button>
+        `;
+      }
+      overlay.classList.add('open');
+    }
+
+    function confirmCustomAction() {
+      const cb = pendingConfirmCallback;
+      pendingConfirmCallback = null;
+      pendingCancelCallback = null;
+      alertLockBackdrop = false;
+      const overlay = document.getElementById('customAlertOverlay');
+      if (overlay) overlay.classList.remove('open');
+      if (typeof cb === 'function') cb();
+      stopThemePreview();
+    }
+
+    function cancelCustomAction() {
+      const cb = pendingCancelCallback;
+      pendingConfirmCallback = null;
+      pendingCancelCallback = null;
+      alertLockBackdrop = false;
+      const overlay = document.getElementById('customAlertOverlay');
+      if (overlay) overlay.classList.remove('open');
+      stopThemePreview();
+      if (typeof cb === 'function') cb();
+    }
+
+    function closeCustomAlert() {
+      if (alertLockBackdrop) return;
+      const overlay = document.getElementById('customAlertOverlay');
+      if (overlay) overlay.classList.remove('open');
+      stopThemePreview();
+      pendingConfirmCallback = null;
+      pendingCancelCallback = null;
+    }
+
+    let toastTimer = null;
+    let errorShakeTimer = null;
+    function showScreenToast(text, isError = false) {
+      const toast = document.getElementById('rewardToast');
+      if (!toast) return;
+      toast.innerText = text;
+      toast.className = 'reward-toast show' + (isError ? ' error' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1450);
+    }
+
+    function spawnFloatingGain(text) {
+      const el = document.createElement('div');
+      el.className = 'floating-gain';
+      el.innerText = text;
+      document.getElementById('app-root').appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    function applyClassicRewards(coins, mmr) {
+      if (!state.twoButtonMode) {
+        return {
+          coins: Math.round(coins * 1.2),
+          mmr: mmr > 0 ? Math.ceil(mmr * 1.05) : 0
+        };
+      }
+      return { coins, mmr };
+    }
+
+    function openLevelStatsModal() {
+      const modal = document.getElementById('levelStatsModal');
+      if (!modal) return;
+      const mmr = state.mmr ?? 0;
+      const lvl = Math.floor(mmr / 250) + 1;
+      const curProg = mmr % 250;
+      const pct = Math.round((curProg / 250) * 100);
+      const remain = 250 - curProg;
+      const linkMmrStep = applyClassicRewards(0, state.isVip ? 23 : 20).mmr;
+      const trainMmrStep = applyClassicRewards(0, state.isVip ? 6 : 5).mmr;
+
+      document.getElementById('modalLvlTitle').innerText = `УРОВЕНЬ ${lvl}`;
+      document.getElementById('modalMmrVal').innerText = `${mmr} MMR`;
+      document.getElementById('modalLvlProgress').innerText = `${curProg} / 250 MMR (${pct}%)`;
+      document.getElementById('modalLvlRemain').innerText = `${remain} MMR (до УР. ${lvl + 1})`;
+      document.getElementById('modalLvlHint').innerText = `Нужно ~${Math.ceil(remain / linkMmrStep)} побед в «Связи» или ~${Math.ceil(remain / trainMmrStep)} слов в «Учениях»`;
+      modal.classList.add('open');
+    }
+
+    function closeLevelStatsModal() {
+      const modal = document.getElementById('levelStatsModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    const THEMES_CATALOG = [
+      { key: '', name: '📻 Нуар', price: 0 },
+      { key: 'theme-cyber', name: '⚡ Киберпанк', price: 0, vipOnly: true },
+      { key: 'theme-sakura', name: '🌸 Сакура', price: 500 },
+      { key: 'theme-specops', name: '🛰️ Изумруд', price: 500 },
+      { key: 'theme-royal', name: '💎 Рубин', price: 500 },
+      { key: 'theme-magma', name: '🔥 Кузница', price: 500 },
+      { key: 'theme-plasma', name: '🌌 Плазма', price: 500 },
+      { key: 'theme-diamond', name: '💠 Бриллиант', price: 500 },
+      { key: 'theme-crimson', name: '🩸 Чёрно-красный', price: 500 },
+      { key: 'theme-sapphire', name: '🌊 Сапфир', price: 500 },
+      { key: 'theme-toxic', name: '☢️ Радар', price: 500 },
+      { key: 'theme-mint', name: '🧊 Бирюза', price: 500 }
+    ];
+
+    const REALISTIC_PLAYERS_POOL = [
+      { name: 'Максим', av: 'М' }, { name: 'Артём_CW', av: 'А' }, { name: 'Дмитрий', av: 'Д' },
+      { name: 'Ильнур_102', av: 'И' }, { name: 'Alex_K', av: 'A' }, { name: 'Тимур', av: 'Т' },
+      { name: 'Сергей_73', av: 'С' }, { name: 'Денис', av: 'Д' }, { name: 'Marat_Ufa', av: 'M' },
+      { name: 'Кирилл', av: 'К' }, { name: 'Влад_МГН', av: 'В' }, { name: 'Роман', av: 'Р' },
+      { name: 'Данил_99', av: 'Д' }, { name: 'Антон', av: 'А' }, { name: 'Егор_РВ', av: 'Е' },
+      { name: 'Никита', av: 'Н' }, { name: 'Руслан', av: 'Р' }, { name: 'Глеб', av: 'Г' },
+      { name: 'Павел_CW', av: 'П' }, { name: 'Илья', av: 'И' }, { name: 'Стас_74', av: 'С' },
+      { name: 'Вадим', av: 'В' }, { name: 'Олег', av: 'О' }, { name: 'Ярослав', av: 'Я' }
+    ];
+
+    const GLOBAL_TOP_NAMES = [
+      'Александр_CW', 'Максим', 'Артём_73', 'Дмитрий_РВ', 'Ильнур_102', 'Alex_K', 'Тимур_Уфа', 'Сергей_73',
+      'Денис_МСК', 'Marat_Ufa', 'Кирилл_CW', 'Влад_МГН', 'Роман_К', 'Данил_99', 'Антон_СВ', 'Егор_РВ',
+      'Никита_SPB', 'Руслан_02', 'Глеб_CW', 'Павел_Радист', 'Илья_74', 'Стас_74', 'Вадим_К', 'Олег_Волна',
+      'Ярослав', 'Виктор_CW', 'Андрей_МСК', 'Константин', 'Евгений_55', 'Артур_116', 'Борис_CW', 'Михаил_РВ',
+      'Георгий', 'Степан_73', 'Фёдор_19', 'Леонид_CW', 'Николай_СВ', 'Пётр_SPB', 'Валерий', 'Захар_96',
+      'Матвей', 'Тимофей_CW', 'Лев_77', 'Давид_РВ', 'Марк_CW', 'Семён_54', 'Филипп', 'Всеволод',
+      'Родион_73', 'Платон', 'Савелий', 'Арсений_CW', 'Елисей', 'Демид_102', 'Гордей', 'Тихон_РВ',
+      'Мирон_74', 'Святослав', 'Ростислав', 'Вячеслав_CW', 'Станислав', 'Владислав_02', 'Богдан_73', 'Назар',
+      'Марат_CW', 'Азамат_102', 'Тимур_КЗН', 'Дамир_73', 'Ринат_Уфа', 'Айдар_CW', 'Арслан', 'Камиль_16',
+      'Эмиль_CW', 'Радмир', 'Тагир_102', 'Альберт', 'Эдуард_74', 'Роберт_CW', 'Игорь_МСК', 'Юрий_Гагарин',
+      'Геннадий_73', 'Василий_РВ', 'Анатолий_CW', 'Григорий', 'Виталий_96', 'Евгений_К', 'Алексей_73', 'Дмитрий_СВ',
+      'Сергей_Восток', 'Андрей_Север', 'Максим_Юг', 'Иван_Запад', 'Николай_Урал', 'Роман_Байкал', 'Павел_Тайга', 'Олег_Кама',
+      'Денис_Волга', 'Антон_Дон', 'Кирилл_Енисей', 'Артём_Алтай', 'Илья_Зенит', 'Влад_Кварц', 'Глеб_Импульс', 'Егор_Маяк',
+      'Данил_Контур', 'Никита_Пеленг', 'Руслан_Зенит', 'Тимур_Рубин', 'Вадим_Сапфир', 'Стас_Гранит', 'Ярослав_Кедр', 'Виктор_Сокол',
+      'Михаил_Беркут', 'Артур_Гром', 'Борис_Молния', 'Георгий_Шторм', 'Степан_Ветер', 'Фёдор_Океан', 'Леонид_Север', 'Пётр_Полюс'
+    ];
+
+    const GLOBAL_LADDER_BASE = (function buildGlobalLadder() {
+      const arr = [];
+      for (let i = 0; i < 300; i++) {
+        const baseName = GLOBAL_TOP_NAMES[i % GLOBAL_TOP_NAMES.length];
+        const name = i < GLOBAL_TOP_NAMES.length ? baseName : `${baseName}_${(i * 7) % 89 + 10}`;
+        const av = name[0].toUpperCase();
+        let mmr;
+        if (i < 3) mmr = 3280 - i * 95 - ((i * 17) % 20);
+        else if (i < 15) mmr = 2980 - (i - 3) * 65 - ((i * 13) % 18);
+        else if (i < 50) mmr = 2190 - (i - 15) * 26 - ((i * 11) % 12);
+        else if (i < 100) mmr = 1275 - (i - 50) * 12 - ((i * 7) % 7);
+        else mmr = Math.max(95, Math.round(670 - (i - 100) * 2.75 - ((i * 3) % 3)));
+        arr.push({ name, avatar: av, mmr, vip: i < 18 || (i < 60 && i % 4 === 0), isMe: false });
+      }
+      return arr;
+    })();
+
+    const MORSE_EN = {
+      'A':'.-','B':'-...','C':'-.-.','D':'-..','E':'.','F':'..-.','G':'--.','H':'....','I':'..','J':'.---',
+      'K':'-.-','L':'.-..','M':'--','N':'-.','O':'---','P':'.--.','Q':'--.-','R':'.-.','S':'...','T':'-',
+      'U':'..-','V':'...-','W':'.--','X':'-..-','Y':'-.--','Z':'--..',
+      '1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.','0':'-----'
+    };
+
+    const MORSE_RU = {
+      'А':'.-','Б':'-...','В':'.--','Г':'--.','Д':'-..','Е':'.','Ж':'...-','З':'--..','И':'..','Й':'.---',
+      'К':'-.-','Л':'.-..','М':'--','Н':'-.','О':'---','П':'.--.','Р':'.-.','С':'...','Т':'-','У':'..-',
+      'Ф':'..-.','Х':'....','Ц':'-.-.','Ч':'---.','Ш':'----','Щ':'--.-','Ы':'-.--','Ь':'-..-','Э':'..-..','Ю':'..--','Я':'.-.-',
+      '1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.','0':'-----'
+    };
+
+    const MNEMONICS_EN = {
+      'A':'ай-даа','B':'баа-ки-те-кут','C':'цаа-пли-наа-ши','D':'доо-ми-ки','E':'есть',
+      'F':'фи-ли-моон-чик','G':'гаа-раа-жи','H':'хи-ми-чи-те','I':'и-ди','J':'йот-таа-маа-маа',
+      'K':'каа-тет-каа','L':'лу-наа-ти-ки','M':'маа-маа','N':'ноо-мер','O':'оо-коо-лоо',
+      'P':'пи-лаа-поо-ёт','Q':'куу-куу-ру-заа','R':'ре-шаа-ет','S':'си-ни-е','T':'тааам',
+      'U':'у-не-слоо','V':'же-лез-ный-моост','W':'ви-днаа-ваа','X':'мяг-кий-знак-туут',
+      'Y':'ыы-не-наа-доо','Z':'заа-каа-ти-ки',
+      '1':'и-тоо-ль-коо-о-днаа','2':'две-не-хоо-роо-шоо','3':'три-те-бе-маа-лоо','4':'че-ты-ре-ме-стаа',
+      '5':'пя-ти-ле-ти-е','6':'поо-ше-сти-бе-ри','7':'даай-даай-за-ку-рить','8':'воо-сьмоо-гоо-и-ди',
+      '9':'ноо-наа-не-наа-доо','0':'ноо-ль-тоо-оо-коо-лоо'
+    };
+
+    const MNEMONICS_RU = {
+      'А':'ай-даа','Б':'баа-ки-те-кут','В':'ви-днаа-ваа','Г':'гаа-раа-жи','Д':'доо-ми-ки','Е':'есть',
+      'Ж':'же-лез-ный-моост','З':'заа-каа-ти-ки','И':'и-ди','Й':'йот-таа-маа-маа','К':'каа-тет-каа',
+      'Л':'лу-наа-ти-ки','М':'маа-маа','Н':'ноо-мер','О':'оо-коо-лоо','П':'пи-лаа-поо-ёт','Р':'ре-шаа-ет',
+      'С':'си-ни-е','Т':'тааам','У':'у-не-слоо','Ф':'фи-ли-моон-чик','Х':'хи-ми-чи-те','Ц':'цаа-пли-наа-ши',
+      'Ч':'чее-лоо-вее-чек','Ш':'шаа-роо-ваа-рыы','Щ':'щаа-ваа-м-не-шаа','Ы':'ыы-не-наа-доо','Ь':'тоо-мяг-кий-знаак',
+      'Э':'э-ле-ктроо-ни-ка','Ю':'ю-ли-аа-наа','Я':'я-маал-я-маал',
+      '1':'и-тоо-ль-коо-о-днаа','2':'две-не-хоо-роо-шоо','3':'три-те-бе-маа-лоо','4':'че-ты-ре-ме-стаа',
+      '5':'пя-ти-ле-ти-е','6':'поо-ше-сти-бе-ри','7':'даай-даай-за-ку-рить','8':'воо-сьмоо-гоо-и-ди',
+      '9':'ноо-наа-не-наа-доо','0':'ноо-ль-тоо-оо-коо-лоо'
+    };
+
+    const PRACTICE_PHRASES_EN = [];
+    const PRACTICE_PHRASES_RU = [];
+    (function buildPracticeDatabase() {
+      const en1 = [
+        'OLD RADIO OPERATOR', 'BRAVE CAPTAIN ALWAYS', 'SILENT NIGHT PATROL', 'DISTANT NORTHERN BEACON',
+        'YOUNG ENGINEER QUICKLY', 'SECRET BUNKER STATION', 'HEAVY IRON STEAMSHIP', 'CLEVER SCOUT CAREFULLY',
+        'SILVER MOUNTAIN RIVER', 'ANCIENT FOREST KEEPER', 'GOLDEN DESERT CARAVAN', 'POLAR EXPEDITION CREW'
+      ];
+      const en2 = [
+        'SENDS CLEAR SIGNAL', 'CHECKS EVERY FREQUENCY', 'GUARDS THE BORDER', 'FINDS HIDDEN PATHWAY',
+        'REPAIRS BROKEN ENGINE', 'READS ANCIENT SCROLL', 'WATCHES BRIGHT HORIZON', 'CROSSES DEEP CANYON',
+        'HOLDS STEADY COURSE', 'OPENS SECRET ARCHIVE'
+      ];
+      const en3 = [
+        'BEFORE THE DAWN', 'DURING HEAVY STORM', 'UNDER STARRY SKY', 'BEYOND DARK VALLEY',
+        'WITHOUT ANY DOUBT', 'THROUGH THICK FOG', 'ACROSS FROZEN OCEAN', 'NEAR OLD LIGHTHOUSE'
+      ];
+      for (const a of en1) for (const b of en2) for (const c of en3) {
+        if (PRACTICE_PHRASES_EN.length < 360) PRACTICE_PHRASES_EN.push(`${a} ${b} ${c}`);
+      }
+
+      const ru1 = [
+        'ОПЫТНЫЙ РАДИСТ БЫСТРО', 'СТАРЫЙ КАПИТАН УВЕРЕННО', 'НОЧНОЙ ДОЗОРНЫЙ ТИХО', 'ДАЛЬНИЙ СЕВЕРНЫЙ МАЯК',
+        'МОЛОДОЙ МЕХАНИК ТОЧНО', 'ЛЕСНОЙ ОХОТНИК ЗОРКО', 'ПОЛЯРНЫЙ ЛЕТЧИК СМЕЛО', 'ВЕРНЫЙ ТОВАРИЩ ВСЕГДА',
+        'РЕЧНОЙ ПАРОХОД ПЛАВНО', 'ГОРНЫЙ ПРОВОДНИК УМЕЛО', 'ТАЙНЫЙ АГЕНТ ВОВРЕМЯ', 'ГЛАВНЫЙ ИНЖЕНЕР ЧЕТКО'
+      ];
+      const ru2 = [
+        'ПЕРЕДАЕТ ВАЖНЫЙ СИГНАЛ', 'ДЕРЖИТ НУЖНУЮ ВОЛНУ', 'СЛУШАЕТ ЧИСТЫЙ ЭФИР', 'НАХОДИТ ВЕРНЫЙ ПУТЬ',
+        'ПРОВЕРЯЕТ КАЖДЫЙ ПРИБОР', 'ЧИТАЕТ ДРЕВНЮЮ КНИГУ', 'ВИДИТ ДАЛЕКИЙ БЕРЕГ', 'ОБХОДИТ КРУТОЙ СКЛОН',
+        'ВЕДЕТ БОЛЬШОЙ КОРАБЛЬ', 'ОТКРЫВАЕТ СТАРЫЙ СЕЙФ'
+      ];
+      const ru3 = [
+        'ПЕРЕД САМЫМ РАССВЕТОМ', 'СКВОЗЬ ГУСТОЙ ТУМАН', 'ПОД ЗВЕЗДНЫМ НЕБОМ', 'ВДОЛЬ ТИХОЙ РЕКИ',
+        'БЕЗ ЕДИНОЙ ОШИБКИ', 'ЧЕРЕЗ ТЕМНЫЙ ЛЕС', 'У ВЫСОКОЙ СКАЛЫ', 'ПОСЛЕ ДОЛГОЙ СМЕНЫ'
+      ];
+      for (const a of ru1) for (const b of ru2) for (const c of ru3) {
+        if (PRACTICE_PHRASES_RU.length < 360) PRACTICE_PHRASES_RU.push(`${a} ${b} ${c}`);
+      }
+    })();
+
+    /* 300+ СЛОВ И ЦИФРОВЫХ КОДОВ ДЛЯ УЧЕНИЙ (EN + RU) */
+    const WORDS_EN = (
+      'COFFEE OCEAN GUITAR PLANET GARDEN SUMMER BRIDGE FOREST MARKET SILVER WINDOW TRAVEL SUNSET ISLAND BREEZE CAMERA TICKET ORANGE WINTER RIVER ' +
+      'RADIO SIGNAL BEACON TOWER RADAR ANTENNA CHANNEL STATION ORBIT ROCKET COMET METEOR GALAXY QUASAR PULSAR NEBULA SATURN TITAN VENUS MERCURY ' +
+      'ANCHOR HARBOR VESSEL COMPASS RUDDER CAPTAIN SAILOR VOYAGE CURRENT LAGOON CORAL REEF GLACIER TUNDRA CANYON VALLEY SUMMIT RIDGE CRATER VOLCANO ' +
+      'THUNDER LIGHTNING TEMPEST CYCLONE MONSOON AURORA ECLIPSE HORIZON ZENITH NADIR EQUINOX SOLSTICE SHADOW MIRAGE PRISM CRYSTAL QUARTZ AMBER TOPAZ RUBY ' +
+      'EMERALD SAPPHIRE DIAMOND COBALT COPPER BRONZE NICKEL CHROME TITANIUM CARBON GRAPHITE BASALT GRANITE MARBLE OBSIDIAN FLINT SPARK FLAME EMBER BLAZE ' +
+      'FORGE ANVIL HAMMER SHIELD HELMET ARMOR SWORD DAGGER ARROW QUIVER BANNER CROWN THRONE CASTLE FORTRESS CITADEL BASTION BUNKER TUNNEL VAULT ' +
+      'CIPHER CODEBOOK KEYPAD SWITCH RELAY CIRCUIT RESISTOR CAPACITOR BATTERY VOLTAGE AMPERE WATTAGE HERTZ SPECTRUM VECTOR MATRIX MODULE SENSOR DRONE ROBOT ' +
+      'ENGINE TURBINE PISTON GEARBOX AXLE FLYWHEEL BRAKE CLUTCH CHASSIS COCKPIT WINGTIP RUNWAY HANGAR AIRFIELD HELIPAD GLIDER PARACHUTE BALLOON AIRSHIP SUBMARINE ' +
+      'DESTROYER CRUISER FRIGATE CORVETTE TANKER FREIGHTER TUGBOAT LIFEBOAT KAYAK CANOE PADDLE SNORKEL DIVING DEPTH SONAR TORPEDO MINEFIELD CONVOY PATROL ESCORT ' +
+      'SCOUT RANGER SNIPER PILOT GUNNER MEDIC SAPPER COMMANDER COLONEL MAJOR CAPTAIN SERGEANT CORPORAL PRIVATE CADET VETERAN HERO LEGEND CHAMPION WINNER ' +
+      'FALCON EAGLE HAWK RAVEN OWL SWAN CRANE HERON PELICAN ALBATROSS PENGUIN DOLPHIN WHALE SHARK ORCA OCTOPUS KRAKEN LOBSTER TURTLE SEAL ' +
+      'WOLF FOX BEAR TIGER LION PANTHER JAGUAR LEOPARD CHEETAH LYNX COUGAR BISON MOOSE STAG DEER HORSE MUSTANG STALLION CAMEL ZEBRA ' +
+      'APPLE MANGO LEMON PEACH CHERRY BERRY MELON GRAPE PLUM PEAR OLIVE WALNUT ALMOND HAZELNUT GINGER PEPPER SAFFRON VANILLA CINNAMON HONEY ' +
+      'BREAD BUTTER CHEESE CREAM YOGURT PASTA NOODLE RISOTTO CURRY SALAD SOUP BROTH STEAK ROAST GRILL BAKERY PASTRY MUFFIN COOKIE DONUT ' +
+      'VIOLIN CELLO PIANO ORGAN FLUTE TRUMPET DRUM CYMBAL CHORD RHYTHM TEMPO MELODY HARMONY SONATA OPERA CHORUS BALLAD ANTHEM MARCH WALTZ ' +
+      '73 88 99 100 102 112 128 200 256 300 365 404 450 500 512 600 700 720 777 800 888 900 911 999 1024 1440 2026 2048 3000 5000'
+    ).split(' ');
+
+    const WORDS_RU = (
+      'ОКЕАН ГИТАРА ПЛАНЕТА РАССВЕТ КОФЕ ОСТРОВ ПОЕЗД МУЗЫКА ВЕТЕР СОЛНЦЕ ЯБЛОКО ДОРОГА КНИГА УЛЫБКА КОСМОС ПАРУС ГОРОД ВЕСНА МОСТ ОЗЕРО ' +
+      'РАДИО СИГНАЛ МАЯК БАШНЯ РАДАР АНТЕННА КАНАЛ СТАНЦИЯ ОРБИТА РАКЕТА КОМЕТА МЕТЕОР ГАЛАКТИКА КВАЗАР ПУЛЬСАР ТУМАННОСТЬ САТУРН ТИТАН ВЕНЕРА МЕРКУРИЙ ' +
+      'ЯКОРЬ ГАВАНЬ СУДНО КОМПАС ШТУРВАЛ КАПИТАН МАТРОС ПОХОД ТЕЧЕНИЕ ЛАГУНА КОРАЛЛ РИФ ЛЕДНИК ТУНДРА КАНЬОН ДОЛИНА ВЕРШИНА ХРЕБЕТ КРАТЕР ВУЛКАН ' +
+      'ГРОЗА МОЛНИЯ ШТОРМ ЦИКЛОН МУССОН СИЯНИЕ ЗАТМЕНИЕ ГОРИЗОНТ ЗЕНИТ НАДИР ПРИЛИВ ОТЛИВ ТЕНЬ МИРАЖ ПРИЗМА КРИСТАЛЛ КВАРЦ ЯНТАРЬ ТОПАЗ РУБИН ' +
+      'ИЗУМРУД САПФИР АЛМАЗ КОБАЛЬТ МЕДЬ БРОНЗА НИКЕЛЬ ХРОМ ТИТАН УГЛЕРОД ГРАФИТ БАЗАЛЬТ ГРАНИТ МРАМОР ОБСИДИАН КРЕМЕНЬ ИСКРА ПЛАМЯ УГОЛЬ ПОЖАР ' +
+      'КУЗНИЦА НАКОВАЛЬНЯ МОЛОТ ЩИТ ШЛЕМ БРОНЯ МЕЧ КИНЖАЛ СТРЕЛА КОЛЧАН ЗНАМЯ КОРОНА ТРОН ЗАМОК КРЕПОСТЬ ЦИТАДЕЛЬ БАСТИОН БУНКЕР ТУННЕЛЬ СЕЙФ ' +
+      'ШИФР КЛЮЧ ТУМБЛЕР РЕЛЕ СХЕМА РЕЗИСТОР БАТАРЕЯ ВОЛЬТАЖ АМПЕР ВАТТ ГЕРЦ СПЕКТР ВЕКТОР МАТРИЦА МОДУЛЬ ДАТЧИК ДРОН РОБОТ ПРИБОР КОНТУР ' +
+      'МОТОР ТУРБИНА ПОРШЕНЬ КОРОБКА ОСЬ МАХОВИК ТОРМОЗ МУФТА ШАССИ КАБИНА КРЫЛО ПОЛОСА АНГАР АЭРОДРОМ ПЛАНЕР ПАРАШЮТ ШАР ДИРИЖАБЛЬ ЛОДКА КАТЕР ' +
+      'ЭСМИНЕЦ КРЕЙСЕР ФРЕГАТ КОРВЕТ ТАНКЕР СУХОГРУЗ БУКСИР ШЛЮПКА КАЯК КАНОЭ ВЕСЛО ГЛУБИНА СОНАР ТОРПЕДА КОНВОЙ ПАТРУЛЬ ЭСКОРТ ДОЗОР ПОСТ РУБЕЖ ' +
+      'РАЗВЕДЧИК СНАЙПЕР ПИЛОТ СТРЕЛОК МЕДИК САПЕР КОМАНДИР ПОЛКОВНИК МАЙОР СЕРЖАНТ ЕФРЕЙТОР КУРСАНТ ВЕТЕРАН ГЕРОЙ ЛЕГЕНДА ЧЕМПИОН МАСТЕР ФЛАГМАН РАДИСТ ' +
+      'СОКОЛ ОРЕЛ ЯСТРЕБ ВОРОН СОВА ЛЕБЕДЬ ЖУРАВЛЬ ЦАПЛЯ ПЕЛИКАН АЛЬБАТРОС ПИНГВИН ДЕЛЬФИН КИТ АКУЛА КОСАТКА ОСЬМИНОГ КРАКЕН ОМАР ЧЕРЕПАХА ТЮЛЕНЬ ' +
+      'ВОЛК ЛИСА МЕДВЕДЬ ТИГР ЛЕВ ПАНТЕРА ЯГУАР ЛЕОПАРД ГЕПАРД РЫСЬ ПУМА БИЗОН ЛОСЬ ОЛЕНЬ КОНЬ МУСТАНГ ВЕРБЛЮД ЗЕБРА БЕРКУТ БАРС ' +
+      'ГРУША ЛИМОН ПЕРСИК ВИШНЯ ЯГОДА ДЫНЯ АРБУЗ СЛИВА ОЛИВКА ОРЕХ МИНДАЛЬ ФУНДУК ИМБИРЬ ПЕРЕЦ ШАФРАН ВАНИЛЬ КОРИЦА МЕД ЧАЙ ' +
+      'ХЛЕБ МАСЛО СЫР СЛИВКИ ЙОГУРТ ПАСТА ЛАПША КАША САЛАТ СУП БУЛЬОН СТЕЙК ЖАРКОЕ ГРИЛЬ ВЫПЕЧКА ПЕЧЕНЬЕ ПРЯНИК ПИРОГ ТОРТ БЛИН ' +
+      'СКРИПКА ВИОЛОНЧЕЛЬ РОЯЛЬ ОРГАН ФЛЕЙТА ТРУБА БАРАБАН ТАРЕЛКА АККОРД РИТМ ТЕМП МЕЛОДИЯ ГАРМОНИЯ СОНАТА ОПЕРА ХОР БАЛЛАДА ГИМН МАРШ ВАЛЬС ' +
+      '73 88 99 100 102 112 128 200 256 300 365 404 450 500 512 600 700 720 777 800 888 900 911 999 1024 1440 2026 2048 3000 5000'
+    ).split(' ');
+
+    /* 800+ ПРЕДЛОЖЕНИЙ ДЛЯ СВЯЗИ (EN + RU), ВКЛЮЧАЯ СЛОВА ИЗ УЧЕНИЙ И ЦИФРЫ */
+    const PHRASES_EN = [];
+    const PHRASES_RU = [];
+    (function buildLinkPhrases() {
+      const enNouns = WORDS_EN.slice(0, 60);
+      const enNums = ['2', '3', '5', '7', '10', '12', '24', '45', '73', '88', '100', '102', '404', '500', '720', '911'];
+      const enTemplates = [
+        w => `CHECK ${w} NOW`,
+        w => `SEND ${w} SIGNAL`,
+        w => `CLEAR ${w} WAVE`,
+        w => `COPY ${w} FAST`,
+        w => `HOLD ${w} LINE`,
+        w => `NEXT ${w} CODE`,
+        w => `FIND ${w} POINT`,
+        w => `OPEN ${w} LINK`,
+        w => `READ ${w} DATA`,
+        w => `TEST ${w} KEY`
+      ];
+      enNouns.forEach((w, idx) => {
+        enTemplates.forEach(fn => PHRASES_EN.push(fn(w)));
+        const n = enNums[idx % enNums.length];
+        PHRASES_EN.push(`CHANNEL ${n} ${w}`);
+        PHRASES_EN.push(`SECTOR ${n} ${w}`);
+        PHRASES_EN.push(`CODE ${n} FOR ${w}`);
+        PHRASES_EN.push(`${w} LEVEL ${n}`);
+      });
+
+      const ruNouns = WORDS_RU.slice(0, 60);
+      const ruNums = ['2', '3', '5', '7', '10', '12', '24', '45', '73', '88', '100', '102', '404', '500', '720', '911'];
+      const ruTemplates = [
+        w => `ПРОВЕРЬ ${w} СЕЙЧАС`,
+        w => `ПЕРЕДАЙ ${w} ЧЕТКО`,
+        w => `ЧИСТЫЙ ЭФИР ${w}`,
+        w => `ПРИНЯЛ ${w} БЫСТРО`,
+        w => `ДЕРЖИ ВОЛНУ ${w}`,
+        w => `НОВЫЙ КОД ${w}`,
+        w => `НАЙДИ ТОЧКУ ${w}`,
+        w => `ОТКРОЙ КАНАЛ ${w}`,
+        w => `СЛУШАЙ СИГНАЛ ${w}`,
+        w => `КЛЮЧ НА ${w}`
+      ];
+      ruNouns.forEach((w, idx) => {
+        ruTemplates.forEach(fn => PHRASES_RU.push(fn(w)));
+        const n = ruNums[idx % ruNums.length];
+        PHRASES_RU.push(`КАНАЛ ${n} ${w}`);
+        PHRASES_RU.push(`СЕКТОР ${n} ${w}`);
+        PHRASES_RU.push(`КОД ${n} ДЛЯ ${w}`);
+        PHRASES_RU.push(`${w} УРОВЕНЬ ${n}`);
+      });
+    })();
+
+    const PRACTICE_RESET_INTERVAL_MS = 12 * 60 * 60 * 1000;
+    const VIP_DURATION_MS = 90 * 24 * 60 * 60 * 1000; // 3 месяца (90 дней)
+
+    const ACHIEVEMENTS_LIST = [
+      { key: 'sos', icon: '🆘', title: 'SOS', desc: 'Победить в дуэли «Связь», когда соперник набрал 1000+ очков', target: 55, unit: 'побед', reward: 45 },
+      { key: 'spy', icon: '🕵️', title: 'Шпион', desc: 'Завершить слово или фразу без единой ошибки', target: 45, unit: 'раз', reward: 45 },
+      { key: 'night', icon: '🌙', title: 'Ночной эфир', desc: 'Завершить слово или бой ночью (00:00–06:00)', target: 350, unit: 'раз', reward: 45 },
+      { key: 'overdrive', icon: '🔥', title: 'Форсаж', desc: 'Дойти до максимального COMBO x5.0', target: 80, unit: 'раз', reward: 45 },
+      { key: 'oldschool', icon: '🕹️', title: 'Олдскул', desc: 'Выиграть дуэль в «Связи» в классическом режиме (1 кнопка)', target: 30, unit: 'побед', reward: 45 },
+      { key: 'blind', icon: '🎧', title: 'Вслепую', desc: 'Ввести слова в режиме «Перехват» (только на слух)', target: 25, unit: 'слов', reward: 45 },
+      { key: 'decoder', icon: '🔓', title: 'Дешифровщик', desc: 'Расшифровать радиограммы в «Перехвате эфира» в Академии', target: 40, unit: 'радиограмм', reward: 45 },
+      { key: 'veteran', icon: '📻', title: 'Ветеран смены', desc: 'Передать длинные сводки в режиме «Практика»', target: 20, unit: 'сводок', reward: 45 },
+      { key: 'channel', icon: '📢', title: 'Канал эфира', desc: 'Вступить в официальный канал игры', target: 1, unit: '', reward: 45 },
+      { key: 'vip', icon: '👑', title: 'VIP', desc: 'Активировать VIP-статус «Флагман Эфира»', target: 1, unit: '', reward: 200, cls: 'tier-vip' },
+      { key: 'referral', icon: '👥', title: 'Реферал', desc: 'Приглашать друзей в игру. Уровень достижения растёт за каждого принятого друга!', dynamic: true, reward: 70 },
+      { key: 'top100', icon: '🏆', title: 'Топ-100', desc: 'Войти в Мировой Топ-100 радистов (Элита эфира)', rankReq: 100, reward: 100 },
+      { key: 'top75', icon: '🎖️', title: 'Топ-75', desc: 'Подняться в Мировой Топ-75 радистов', rankReq: 75, reward: 100 },
+      { key: 'top50', icon: '🏅', title: 'Топ-50', desc: 'Подняться в Мировой Топ-50 радистов', rankReq: 50, reward: 100 },
+      { key: 'top25', icon: '💎', title: 'Топ-25', desc: 'Войти в элитный Топ-25 радистов мира', rankReq: 25, reward: 100 },
+      { key: 'top3', icon: '🥉', title: 'Топ-3', desc: 'Войти в тройку лучших радистов мира', rankReq: 3, reward: 100 },
+      { key: 'top2', icon: '🥈', title: 'Топ-2', desc: 'Занять 2-е место в мировом рейтинге', rankReq: 2, reward: 100 },
+      { key: 'top1', icon: '👑', title: 'King Morse', desc: 'Занять 1-е место в Мировом Топ-100!', rankReq: 1, reward: 100, cls: 'tier-king' }
+    ];
+
+    const defaultAchievements = {
+      sos: false, spy: false, night: false, overdrive: false,
+      oldschool: false, blind: false, decoder: false, veteran: false,
+      channel: false, vip: false,
+      top100: false, top75: false, top50: false, top25: false,
+      top3: false, top2: false, top1: false
+    };
+
+    const defaultAchProgress = {
+      sos: 0, spy: 0, night: 0, overdrive: 0,
+      oldschool: 0, blind: 0, decoder: 0, veteran: 0,
+      referrals: 0
+    };
+
+    const defaultState = {
+      playerId: '#MA-' + (tgUserId ? String(tgUserId).slice(-6) : Math.floor(100000 + Math.random() * 900000)),
+      regDate: new Date().toLocaleDateString('ru-RU'),
+      lang: 'RU', twoButtonMode: true, soundEnabled: true, customThemeSound: true, staticNoise: false,
+      showMnemonics: true, blindMode: false, audioSpeed: 1.0,
+      interceptsSolved: 0, blindWordsSolved: 0, spyGiftAttach: false, sponsorClaimed: false,
+      coins: 350, mmr: 0, wins: 0, wordsCompleted: 0,
+      isVip: false, vipExpiresAt: null, theme: '', unlockedThemes: [''],
+      practiceCompletedCount: 0, practiceBonusClaimed: false, practiceStartTime: Date.now(),
+      lastDailyClaimDay: '',
+      achSchemaV2: true,
+      achievements: Object.assign({}, defaultAchievements),
+      achProgress: Object.assign({}, defaultAchProgress),
+      referrals: []
+    };
+
+    let state = Object.assign({}, defaultState);
+
+    function checkVipExpiration() {
+      if (state.isVip) {
+        if (!state.vipExpiresAt) {
+          state.vipExpiresAt = Date.now() + VIP_DURATION_MS;
+          saveState();
+        } else if (Date.now() >= state.vipExpiresAt) {
+          state.isVip = false;
+          state.vipExpiresAt = null;
+          if (state.theme === 'theme-cyber') state.theme = '';
+          saveState();
+        }
+      }
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem('morse_arena_save_v4');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign({}, defaultState, parsed);
+          if (typeof parsed.soundEnabled !== 'boolean') state.soundEnabled = true;
+          if (!Array.isArray(state.unlockedThemes)) state.unlockedThemes = [''];
+          if (!state.unlockedThemes.includes('')) state.unlockedThemes.unshift('');
+          if (!Array.isArray(state.referrals)) state.referrals = [];
+
+          // Миграция заменённых тем
+          if (state.theme === 'theme-copper') state.theme = 'theme-sakura';
+          if (state.theme === 'theme-gold') state.theme = 'theme-mint';
+          state.unlockedThemes = state.unlockedThemes.map(t =>
+            t === 'theme-copper' ? 'theme-sakura' : (t === 'theme-gold' ? 'theme-mint' : t)
+          );
+
+          if (!parsed.achSchemaV2) {
+            state.achievements = Object.assign({}, defaultAchievements);
+            state.achProgress = Object.assign({}, defaultAchProgress, {
+              blind: parsed.blindWordsSolved || 0,
+              decoder: parsed.interceptsSolved || 0,
+              veteran: parsed.practiceCompletedCount || 0,
+              referrals: 0
+            });
+            state.achSchemaV2 = true;
+            saveState();
+          } else {
+            state.achievements = Object.assign({}, defaultAchievements, parsed.achievements || {});
+            state.achProgress = Object.assign({}, defaultAchProgress, parsed.achProgress || {});
+          }
+        }
+      } catch (e) {}
+      checkVipExpiration();
+      checkPracticeCycleReset();
+    }
+
+    function saveState() {
+      try { localStorage.setItem('morse_arena_save_v4', JSON.stringify(state)); } catch (e) {}
+    }
+
+    function checkPracticeCycleReset() {
+      const now = Date.now();
+      if (!state.practiceStartTime || (now - state.practiceStartTime) >= PRACTICE_RESET_INTERVAL_MS) {
+        state.practiceCompletedCount = 0;
+        state.practiceBonusClaimed = false;
+        state.practiceStartTime = now;
+        saveState();
+      }
+    }
+
+    /* ЕЖЕДНЕВНЫЙ ВХОД (ОБНОВЛЕНИЕ В 00:30 ПО МСК = 21:30 UTC) */
+    function getDailyMskKey() {
+      return new Date(Date.now() + 150 * 60 * 1000).toISOString().slice(0, 10);
+    }
+
+    function checkDailyLoginReward() {
+      const todayKey = getDailyMskKey();
+      if (state.lastDailyClaimDay === todayKey) return;
+      showCustomAlert(
+        `Добро пожаловать в эфир!\n\nЕжедневная награда за вход:\n+50 🪙 и +20 MMR\n\nСледующее обновление в 00:30 по МСК.`,
+        '🎁 ЕЖЕДНЕВНЫЙ ВХОД',
+        () => {
+          state.lastDailyClaimDay = getDailyMskKey();
+          state.coins += 50;
+          state.mmr += 20;
+          checkPassiveAchievements();
+          saveState();
+          updateHeaderUI();
+          spawnFloatingGain('+50 🪙  +20 MMR');
+          showScreenToast('🎁 ЕЖЕДНЕВНЫЙ БОНУС: +50 🪙 | +20 MMR');
+        },
+        'Забрать (+50 🪙 | +20 MMR)',
+        true
+      );
+    }
+
+    loadSavedState();
+
+    function getMyGlobalRank() {
+      const myMmr = state.mmr ?? 0;
+      const fullList = GLOBAL_LADDER_BASE.map(item => ({ mmr: item.mmr, isMe: false }));
+      fullList.push({ mmr: myMmr, isMe: true });
+      fullList.sort((a, b) => (b.mmr - a.mmr) || (b.isMe ? 1 : -1));
+      return fullList.findIndex(x => x.isMe) + 1;
+    }
+
+    function unlockAchievement(key, silent = false) {
+      if (!state.achievements) state.achievements = Object.assign({}, defaultAchievements);
+      if (state.achievements[key]) return false;
+      const def = ACHIEVEMENTS_LIST.find(a => a.key === key);
+      if (!def || def.dynamic) return false;
+      state.achievements[key] = true;
+      state.coins += def.reward;
+      saveState();
+      if (!silent) {
+        spawnFloatingGain(`🎖️ ${def.title}: +${def.reward} 🪙`);
+        showScreenToast(`🎖️ МЕДАЛЬ «${def.title.toUpperCase()}»: +${def.reward} 🪙`);
+      }
+      renderProfileAchievements();
+      return true;
+    }
+
+    function addAchievementProgress(key, amount = 1, silent = false) {
+      if (!state.achProgress) state.achProgress = Object.assign({}, defaultAchProgress);
+      const def = ACHIEVEMENTS_LIST.find(a => a.key === key);
+      if (!def || !def.target) return;
+      state.achProgress[key] = (state.achProgress[key] || 0) + amount;
+      if (state.achProgress[key] >= def.target && !state.achievements[key]) {
+        unlockAchievement(key, silent);
+      } else {
+        saveState();
+        renderProfileAchievements();
+      }
+    }
+
+    function checkPassiveAchievements(silent = false) {
+      if (state.isVip) unlockAchievement('vip', silent);
+      if (state.sponsorClaimed) unlockAchievement('channel', silent);
+
+      ACHIEVEMENTS_LIST.forEach(a => {
+        if (a.target && a.target > 1 && (state.achProgress?.[a.key] || 0) >= a.target) {
+          unlockAchievement(a.key, silent);
+        }
+      });
+
+      const rank = getMyGlobalRank();
+      if (rank <= 100) unlockAchievement('top100', silent);
+      if (rank <= 75) unlockAchievement('top75', silent);
+      if (rank <= 50) unlockAchievement('top50', silent);
+      if (rank <= 25) unlockAchievement('top25', silent);
+      if (rank <= 3) unlockAchievement('top3', silent);
+      if (rank <= 2) unlockAchievement('top2', silent);
+      if (rank <= 1) unlockAchievement('top1', silent);
+    }
+
+    function showAchievementDetails(key) {
+      const def = ACHIEVEMENTS_LIST.find(a => a.key === key);
+      if (!def) return;
+
+      if (def.dynamic && key === 'referral') {
+        const lvl = state.achProgress?.referrals || 0;
+        const totalEarned = lvl * def.reward;
+        const statusLine = lvl > 0
+          ? `Текущий уровень: 👥 Реферал LVL ${lvl} (принято: ${lvl})`
+          : `Текущий уровень: 🔒 Реферал LVL 0 (пока нет принятых приглашений)`;
+        showCustomAlert(
+          `${def.desc}\n\n${statusLine}\nНаграда: +${def.reward} 🪙 за каждого принятого друга\nВсего получено за рефералов: ${totalEarned} 🪙`,
+          `${def.icon} РЕФЕРАЛ LVL ${lvl}`
+        );
+        return;
+      }
+
+      const unlocked = !!state.achievements?.[key];
+      let progressLine = '';
+      if (def.rankReq) {
+        const curRank = getMyGlobalRank();
+        progressLine = unlocked
+          ? `Статус: ✅ Получено (текущее место: #${curRank})`
+          : `Текущее место: #${curRank} (нужно войти в Топ-${def.rankReq})`;
+      } else if (def.target && def.target > 1) {
+        const cur = Math.min(def.target, state.achProgress?.[key] || 0);
+        progressLine = unlocked
+          ? `Статус: ✅ Получено (${def.target} / ${def.target} ${def.unit})`
+          : `Прогресс: ${cur} / ${def.target} ${def.unit}`;
+      } else {
+        progressLine = unlocked ? 'Статус: ✅ Получено' : 'Статус: 🔒 Ещё не открыто';
+      }
+
+      const rewardLine = unlocked
+        ? `Награда (+${def.reward} 🪙) уже зачислена.`
+        : `Награда за открытие: +${def.reward} 🪙`;
+
+      showCustomAlert(
+        `${def.desc}\n\n${progressLine}\n${rewardLine}`,
+        `${def.icon} ${def.title.toUpperCase()}`
+      );
+    }
+
+    function renderProfileAchievements() {
+      const grid = document.getElementById('profileAchievementsGrid');
+      const countEl = document.getElementById('profileAchCount');
+      if (!grid) return;
+      let unlockedCount = 0;
+
+      grid.innerHTML = ACHIEVEMENTS_LIST.map(a => {
+        if (a.dynamic && a.key === 'referral') {
+          const lvl = state.achProgress?.referrals || 0;
+          const isUnlocked = lvl >= 1;
+          if (isUnlocked) unlockedCount++;
+          const tag = isUnlocked ? `✓ +${lvl * a.reward} 🪙` : `+${a.reward} 🪙/др`;
+          return `
+            <div class="badge-box ${isUnlocked ? 'unlocked' : ''}" onclick="showAchievementDetails('referral')">
+              <span class="badge-icon">${a.icon}</span>
+              <span class="badge-title-txt">Реферал LVL ${lvl}</span>
+              <span class="badge-reward-tag">${tag}</span>
+            </div>
+          `;
+        }
+
+        const isUnlocked = !!state.achievements?.[a.key];
+        if (isUnlocked) unlockedCount++;
+
+        let tag = '';
+        if (isUnlocked) {
+          tag = `✓ +${a.reward} 🪙`;
+        } else if (a.target && a.target > 1) {
+          const cur = Math.min(a.target, state.achProgress?.[a.key] || 0);
+          tag = `${cur}/${a.target} • +${a.reward}🪙`;
+        } else {
+          tag = `+${a.reward} 🪙`;
+        }
+
+        const extraCls = a.cls ? ` ${a.cls}` : '';
+        return `
+          <div class="badge-box${extraCls} ${isUnlocked ? 'unlocked' : ''}" onclick="showAchievementDetails('${a.key}')">
+            <span class="badge-icon">${a.icon}</span>
+            <span class="badge-title-txt">${a.title}</span>
+            <span class="badge-reward-tag">${tag}</span>
+          </div>
+        `;
+      }).join('');
+
+      if (countEl) countEl.innerText = `${unlockedCount} / ${ACHIEVEMENTS_LIST.length}`;
+    }
+
+    /* ЖИВОЙ CRT-ОСЦИЛЛОГРАФ НА CANVAS */
+    let oscActiveUntil = 0;
+    let oscPhase = 0;
+    (function initOscilloscope() {
+      const canvas = document.getElementById('oscilloscopeCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      function resize() {
+        canvas.width = canvas.clientWidth || 300;
+        canvas.height = canvas.clientHeight || 160;
+      }
+      window.addEventListener('resize', resize);
+      setTimeout(resize, 60);
+
+      function draw() {
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const now = performance.now();
+        const isTx = now < oscActiveUntil;
+        const accentColor = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#e5a024';
+
+        ctx.beginPath();
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = isTx ? 2.2 : 1.2;
+        const midY = h * 0.5;
+        for (let x = 0; x < w; x += 2) {
+          let y = midY;
+          if (isTx) {
+            const env = Math.sin((x / w) * Math.PI);
+            y += Math.sin(x * 0.14 + oscPhase) * 18 * env;
+          } else if (state.staticNoise) {
+            y += (Math.random() - 0.5) * 7;
+          } else {
+            y += Math.sin(x * 0.03 + oscPhase * 0.25) * 2;
+          }
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        oscPhase += isTx ? 0.45 : 0.08;
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
+
+    /* ПЕРЕКЛЮЧЕНИЕ ПОДВКЛАДОК В АКАДЕМИИ */
+    function switchAcademySubTab(subTab) {
+      const tabs = ['dict', 'intercept', 'cipher'];
+      tabs.forEach(t => {
+        const panel = document.getElementById('acadPanel' + t.charAt(0).toUpperCase() + t.slice(1));
+        const btn = document.getElementById('acadSubBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (panel) panel.classList.toggle('active', t === subTab);
+        if (btn) btn.classList.toggle('primary', t === subTab);
+      });
+      if (subTab === 'intercept' && !currentInterceptWord) {
+        generateInterceptMission();
+      }
+    }
+
+    function setActiveArenaModeButton(activeMode) {
+      const trainBtn = document.getElementById('modeTrainBtn');
+      const linkBtn = document.getElementById('modeLinkBtn');
+      const potBtn = document.getElementById('modePotBtn');
+      const practiceCard = document.getElementById('practiceCardBlock');
+      if (!trainBtn || !linkBtn || !potBtn) return;
+
+      trainBtn.classList.toggle('primary', activeMode === 'train');
+      linkBtn.classList.toggle('primary', activeMode === 'link');
+      potBtn.classList.toggle('primary', activeMode === 'pot');
+
+      if (practiceCard) {
+        practiceCard.style.display = (activeMode === 'train') ? 'flex' : 'none';
+      }
+    }
+
+    setInterval(() => {
+      checkVipExpiration();
+      checkPracticeCycleReset();
+      updateHeaderUI();
+    }, 1000);
+
+    let match = {
+      inMatch: false,
+      searching: false,
+      mode: 'train',
+      coopBoost: 1.0,
+      oppMmr: 0,
+      currentWord: 'ОКЕАН',
+      currentLetterIndex: 0,
+      typedMorse: '',
+      myScore: 0,
+      oppScore: 0,
+      oppLastTickTime: 0,
+      oppPointsPerSec: 18,
+      botDisconnectAt: null,
+      combo: 1.0,
+      mistakesInWord: 0,
+      sprintWordsCount: 0,
+      sprintSecondsLeft: 45,
+      sprintInterval: null,
+      searchTimeout: null,
+      searchStepInterval: null,
+      oppInterval: null,
+      letterTimeout: null,
+      keyDownTime: 0,
+      tapTimestamps: []
+    };
+
+    function updateLinkProgressBars() {
+      const myBar = document.getElementById('myProgress');
+      const oppBar = document.getElementById('oppProgress');
+      if (myBar) myBar.style.width = `${Math.min(100, (match.myScore / 1200) * 100)}%`;
+      if (oppBar) oppBar.style.width = `${Math.min(100, (match.oppScore / 1200) * 100)}%`;
+    }
+
+    function getTrainComboBonus(combo) {
+      if (combo >= 5.0) return { coins: 10, mmr: 2 };
+      if (combo >= 4.0) return { coins: 7, mmr: 1 };
+      if (combo >= 3.0) return { coins: 5, mmr: 0 };
+      if (combo >= 2.0) return { coins: 2, mmr: 0 };
+      return { coins: 0, mmr: 0 };
+    }
+
+    function updateComboUI() {
+      const el = document.getElementById('comboText');
+      if (!el) return;
+      const c = match.combo || 1.0;
+      el.classList.remove('tier-2', 'tier-3', 'tier-4', 'tier-max');
+      if (c >= 5.0) {
+        el.classList.add('tier-max');
+        el.innerText = `🔥 COMBO x${c.toFixed(1)}`;
+      } else if (c >= 4.0) {
+        el.classList.add('tier-4');
+        el.innerText = `🔥 COMBO x${c.toFixed(1)}`;
+      } else if (c >= 3.0) {
+        el.classList.add('tier-3');
+        el.innerText = `⚡ COMBO x${c.toFixed(1)}`;
+      } else if (c >= 2.0) {
+        el.classList.add('tier-2');
+        el.innerText = `⚡ COMBO x${c.toFixed(1)}`;
+      } else {
+        el.innerText = `COMBO x${c.toFixed(1)}`;
+      }
+    }
+
+    let audioCtx = null;
+    let noiseNode = null;
+    let noiseGain = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function toggleStaticNoise() {
+      state.staticNoise = !state.staticNoise;
+      state.staticNoise ? startRadioStatic() : stopRadioStatic();
+      saveState(); updateHeaderUI();
+    }
+
+    function startRadioStatic() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx || noiseNode) return;
+        const bufferSize = ctx.sampleRate * 2;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        noiseNode = ctx.createBufferSource();
+        noiseNode.buffer = buffer; noiseNode.loop = true;
+        const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1000;
+        noiseGain = ctx.createGain(); noiseGain.gain.value = 0.025;
+        noiseNode.connect(filter); filter.connect(noiseGain); noiseGain.connect(ctx.destination);
+        noiseNode.start();
+      } catch (e) {}
+    }
+
+    function stopRadioStatic() {
+      if (noiseNode) {
+        try { noiseNode.stop(); noiseNode.disconnect(); } catch (e) {}
+        noiseNode = null;
+      }
+    }
+
+    function getThemeFrequency(themeOverride = null) {
+      const targetTheme = themeOverride !== null ? themeOverride : state.theme;
+      const freqs = {
+        '': 600, 'theme-sakura': 710, 'theme-cyber': 720, 'theme-specops': 620,
+        'theme-magma': 520, 'theme-plasma': 740, 'theme-royal': 660,
+        'theme-diamond': 780, 'theme-crimson': 500, 'theme-sapphire': 680,
+        'theme-toxic': 640, 'theme-mint': 690
+      };
+      return freqs[targetTheme] || 600;
+    }
+
+    function pulseRadioWave(durationMs = 120) {
+      oscActiveUntil = performance.now() + durationMs;
+      const wave = document.getElementById('radioWaveBars');
+      const lamp = document.getElementById('signalLamp');
+      if (wave) {
+        wave.classList.add('transmitting');
+        setTimeout(() => wave.classList.remove('transmitting'), durationMs);
+      }
+      if (lamp) {
+        lamp.classList.add('on');
+        setTimeout(() => lamp.classList.remove('on'), durationMs);
+      }
+    }
+
+    function playTone(durationMs = 80, customFreq = null) {
+      pulseRadioWave(durationMs + 40);
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const activeTheme = previewThemeClass !== null ? previewThemeClass : state.theme;
+        osc.type = (activeTheme === 'theme-magma') ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(customFreq || getThemeFrequency(), ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + durationMs / 1000);
+      } catch (e) {}
+    }
+
+    function triggerHaptic(type = 'dot') {
+      try {
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type === 'dot' ? 'light' : 'heavy');
+        else if (navigator.vibrate) navigator.vibrate(type === 'dot' ? 35 : 110);
+      } catch (e) {}
+    }
+
+    function spawnSparks(event, btnEl) {
+      const x = event?.clientX || window.innerWidth / 2;
+      const y = event?.clientY || window.innerHeight * 0.7;
+      if (state.theme === 'theme-cyber' && btnEl) {
+        const ripple = document.createElement('div');
+        ripple.className = 'cyber-ripple'; ripple.style.width = '70px'; ripple.style.height = '70px';
+        const rect = btnEl.getBoundingClientRect();
+        ripple.style.left = `${(event?.clientX || rect.left + rect.width / 2) - rect.left - 35}px`;
+        ripple.style.top = `${(event?.clientY || rect.top + rect.height / 2) - rect.top - 35}px`;
+        btnEl.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 450);
+      }
+      const isSparkTheme = [
+        'theme-cyber', 'theme-sakura', 'theme-specops', 'theme-magma', 'theme-plasma',
+        'theme-royal', 'theme-diamond', 'theme-crimson', 'theme-sapphire', 'theme-toxic', 'theme-mint'
+      ].includes(state.theme);
+      if (!isSparkTheme && !state.isVip) return;
+      for (let i = 0; i < 8; i++) {
+        const spark = document.createElement('div');
+        spark.className = 'spark-particle';
+        spark.style.left = `${x}px`; spark.style.top = `${y}px`;
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 35 + Math.random() * 60;
+        spark.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        spark.style.setProperty('--dy', `${Math.sin(angle) * dist - 20}px`);
+        document.getElementById('app-root').appendChild(spark);
+        setTimeout(() => spark.remove(), 600);
+      }
+    }
+
+    function handleKeyVisual(btnEl, sym, event) {
+      if (event) event.preventDefault();
+      btnEl.classList.add('pressed');
+      inputSymbol(sym, event, btnEl);
+    }
+    function releaseKeyVisual(btnEl) { btnEl.classList.remove('pressed'); }
+    function singleKeyDown(btnEl, e) {
+      if (e) e.preventDefault();
+      btnEl.classList.add('pressed');
+      match.keyDownTime = performance.now();
+    }
+    function singleKeyUp(btnEl, e) {
+      if (e) e.preventDefault();
+      btnEl.classList.remove('pressed');
+      inputSymbol((performance.now() - match.keyDownTime) >= 150 ? '-' : '.', e, btnEl);
+    }
+
+    function getDict() { return state.lang === 'EN' ? MORSE_EN : MORSE_RU; }
+    function getMnemonics() { return state.lang === 'EN' ? MNEMONICS_EN : MNEMONICS_RU; }
+
+    function toggleMnemonicHint() {
+      state.showMnemonics = !state.showMnemonics;
+      saveState();
+      updateScreenDisplay();
+      updateHeaderUI();
+    }
+
+    function toggleBlindMode() {
+      state.blindMode = !state.blindMode;
+      saveState();
+      updateScreenDisplay();
+      updateHeaderUI();
+      showScreenToast(state.blindMode ? '🎧 ПЕРЕХВАТ ВКЛ: ОЧКИ x1.25' : '🎧 ПЕРЕХВАТ ВЫКЛ');
+    }
+
+    function cycleAudioSpeed() {
+      const speeds = [1.0, 1.5, 2.0];
+      const idx = speeds.indexOf(state.audioSpeed || 1.0);
+      state.audioSpeed = speeds[(idx + 1) % speeds.length];
+      const btn = document.getElementById('speedToggleBtn');
+      if (btn) btn.innerText = `⏩ ${state.audioSpeed.toFixed(1)}x`;
+      saveState();
+    }
+
+    function skipTargetWord() {
+      if (match.inMatch && match.mode === 'link') {
+        showScreenToast('В бою нельзя пропустить слово!', true);
+        return;
+      }
+      setNewTargetWord();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'EN' ? 'RU' : 'EN';
+      saveState(); renderAcademy(); setNewTargetWord(); generateInterceptMission(); updateHeaderUI();
+    }
+    function toggleSoundMode() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState(); updateHeaderUI();
+      if (state.soundEnabled) playTone(70);
+    }
+    function syncKeyModeUI() {
+      const k2 = document.getElementById('keyer2Btn');
+      const k1 = document.getElementById('keyer1Btn');
+      const btn = document.getElementById('keyModeBtn');
+      if (k2) k2.style.display = state.twoButtonMode ? 'flex' : 'none';
+      if (k1) k1.style.display = state.twoButtonMode ? 'none' : 'flex';
+      if (btn) btn.innerText = state.twoButtonMode
+        ? '🕹️ 2 кнопки (Скоростной)'
+        : '🕹️ 1 кнопка (Классический • +20% 🪙)';
+    }
+    function toggleKeyMode() {
+      state.twoButtonMode = !state.twoButtonMode;
+      syncKeyModeUI();
+      saveState();
+    }
+
+    function startLetterTimerBar() {
+      const bar = document.getElementById('letterTimerBar');
+      if (!bar) return;
+      bar.style.transition = 'none'; bar.style.width = '100%';
+      void bar.offsetWidth;
+      bar.style.transition = 'width 0.65s linear'; bar.style.width = '0%';
+    }
+    function resetLetterTimerBar() {
+      const bar = document.getElementById('letterTimerBar');
+      if (bar) { bar.style.transition = 'none'; bar.style.width = '0%'; }
+    }
+
+    function updateWpmMeter() {
+      const now = performance.now();
+      match.tapTimestamps.push(now);
+      match.tapTimestamps = match.tapTimestamps.filter(t => now - t < 5000);
+      const wpm = Math.min(48, Math.max(12, Math.round(match.tapTimestamps.length * 3.2)));
+      const el = document.getElementById('wpmDisplay');
+      if (el) el.innerText = `СКОРОСТЬ: ${wpm} WPM`;
+    }
+
+    function inputSymbol(sym, event, btnEl = null) {
+      if (match.searching) return;
+      updateWpmMeter();
+      playTone(sym === '.' ? 70 : 210);
+      triggerHaptic(sym === '.' ? 'dot' : 'dash');
+      spawnSparks(event, btnEl);
+      match.typedMorse += sym;
+      updateScreenDisplay();
+      startLetterTimerBar();
+      clearTimeout(match.letterTimeout);
+      match.letterTimeout = setTimeout(checkTypedLetter, 650);
+    }
+
+    function formatVisualMorse(code) { return (code || '').replace(/\./g, '•').replace(/-/g, '—'); }
+
+    function pickBalancedOpponent() {
+      const myMmr = state.mmr ?? 0;
+      const opp = REALISTIC_PLAYERS_POOL[Math.floor(Math.random() * REALISTIC_PLAYERS_POOL.length)];
+      const balancedMmr = Math.max(0, myMmr + Math.floor(Math.random() * 51) - 25);
+      match.oppMmr = balancedMmr;
+
+      const nameEl = document.getElementById('oppName');
+      const avEl = document.getElementById('oppAvatar');
+      const mmrEl = document.getElementById('oppMmrText');
+      if (nameEl) nameEl.innerText = opp.name;
+      if (avEl) avEl.innerText = opp.av;
+      if (mmrEl) mmrEl.innerText = `${balancedMmr} MMR (УР. ${Math.floor(balancedMmr / 250) + 1})`;
+      return { name: opp.name, av: opp.av, mmr: balancedMmr };
+    }
+
+    function setNewTargetWord() {
+      if (match.mode === 'link') {
+        const phrases = state.lang === 'EN' ? PHRASES_EN : PHRASES_RU;
+        match.currentWord = phrases[Math.floor(Math.random() * phrases.length)];
+      } else if (match.mode === 'practice') {
+        const pool = state.lang === 'EN' ? PRACTICE_PHRASES_EN : PRACTICE_PHRASES_RU;
+        match.currentWord = pool[Math.floor(Math.random() * pool.length)];
+      } else {
+        const list = state.lang === 'EN' ? WORDS_EN : WORDS_RU;
+        let next = list[Math.floor(Math.random() * list.length)];
+        if (next === match.currentWord && list.length > 1) {
+          next = list[(list.indexOf(next) + 1) % list.length];
+        }
+        match.currentWord = next;
+      }
+      match.currentLetterIndex = 0;
+      match.typedMorse = '';
+      match.mistakesInWord = 0;
+      resetLetterTimerBar();
+      updateScreenDisplay();
+    }
+
+    function updateScreenDisplay() {
+      const dict = getDict();
+      const mnems = getMnemonics();
+      const word = match.currentWord;
+      const curr = word[match.currentLetterIndex] || '';
+      const tilesHtml = word.split('').map((ch, idx) => {
+        if (ch === ' ') return `<span class="letter-tile space-tile"> </span>`;
+        let cls = 'letter-tile';
+        if (idx < match.currentLetterIndex) cls += ' done';
+        else if (idx === match.currentLetterIndex) cls += ' active';
+        return `<span class="${cls}">${ch}</span>`;
+      }).join('');
+
+      document.getElementById('targetWord').innerHTML = tilesHtml;
+
+      const morseEl = document.getElementById('targetMorse');
+      if (curr === ' ') {
+        morseEl.innerText = '[ ПРОБЕЛ ]';
+      } else if (state.blindMode) {
+        morseEl.innerText = '🎧 [ ПЕРЕХВАТ НА СЛУХ ]';
+      } else {
+        morseEl.innerText = formatVisualMorse(dict[curr]);
+      }
+
+      const mnemEl = document.getElementById('targetMnemonic');
+      if (mnemEl) {
+        if (!state.showMnemonics || curr === ' ' || state.blindMode) {
+          mnemEl.style.display = 'none';
+        } else {
+          mnemEl.style.display = 'block';
+          const chant = mnems[curr] || '';
+          mnemEl.innerHTML = chant ? `🎵 Напев: <strong>${chant}</strong>` : '';
+        }
+      }
+
+      document.getElementById('userMorseInput').innerText = formatVisualMorse(match.typedMorse);
+    }
+
+    function checkTypedLetter() {
+      resetLetterTimerBar();
+      const curr = match.currentWord[match.currentLetterIndex];
+      if (curr === ' ') {
+        match.currentLetterIndex++; match.typedMorse = ''; updateScreenDisplay(); return;
+      }
+      if (!match.typedMorse) return;
+      const dict = getDict();
+      const screen = document.getElementById('morseScreen');
+      const blindMult = state.blindMode ? 1.25 : 1.0;
+
+      if (match.typedMorse === dict[curr]) {
+        if (screen) screen.classList.remove('error-shake');
+        match.myScore += Math.round(50 * match.combo * match.coopBoost * blindMult);
+        const prevCombo = match.combo;
+        match.combo = Math.min(5.0, +(match.combo + 0.1).toFixed(1));
+        updateComboUI();
+        if (prevCombo < 5.0 && match.combo >= 5.0) {
+          addAchievementProgress('overdrive', 1);
+        }
+        match.currentLetterIndex++;
+        match.typedMorse = '';
+
+        while (match.currentWord[match.currentLetterIndex] === ' ') {
+          match.currentLetterIndex++;
+        }
+
+        if (match.currentLetterIndex >= match.currentWord.length) {
+          match.myScore += Math.round(300 * match.coopBoost * blindMult);
+          state.wordsCompleted++;
+          if (state.blindMode) {
+            state.blindWordsSolved = (state.blindWordsSolved || 0) + 1;
+            addAchievementProgress('blind', 1);
+          }
+          if (match.mistakesInWord === 0) {
+            addAchievementProgress('spy', 1);
+          }
+          const hr = new Date().getHours();
+          if (hr >= 0 && hr < 6) {
+            addAchievementProgress('night', 1);
+          }
+          saveState(); playTone(130, 880);
+
+          if (screen) {
+            screen.classList.add('word-success');
+            setTimeout(() => screen.classList.remove('word-success'), 320);
+          }
+
+          if (match.mode === 'train') {
+            const baseCoins = state.isVip ? 25 : 15;
+            const baseMmr = state.isVip ? 6 : 5;
+            const comboBonus = getTrainComboBonus(match.combo);
+            const finalReward = applyClassicRewards(baseCoins + comboBonus.coins, baseMmr + comboBonus.mmr);
+            const coinGain = finalReward.coins;
+            const mmrGain = finalReward.mmr;
+            state.coins += coinGain; state.mmr += mmrGain;
+            checkPassiveAchievements();
+            saveState(); updateHeaderUI();
+            const tags = [];
+            if (comboBonus.coins > 0 || comboBonus.mmr > 0) tags.push(`x${match.combo.toFixed(1)}`);
+            if (!state.twoButtonMode) tags.push('1кл');
+            const tagStr = tags.length ? ` (${tags.join(' • ')})` : '';
+            showScreenToast(`🛡️ СЛОВО${tagStr}: +${coinGain} 🪙 | +${mmrGain} MMR`);
+            spawnFloatingGain(`+${coinGain} 🪙  +${mmrGain} MMR`);
+            document.getElementById('myScore').innerText = match.myScore;
+            setNewTargetWord();
+            return;
+          }
+
+          if (match.mode === 'practice') {
+            state.practiceCompletedCount = Math.min(5, (state.practiceCompletedCount || 0) + 1);
+            addAchievementProgress('veteran', 1);
+            saveState(); updateHeaderUI();
+            const pracReward = applyClassicRewards(45, 10);
+
+            if (state.practiceCompletedCount >= 5 && !state.practiceBonusClaimed) {
+              state.practiceBonusClaimed = true;
+              state.coins += pracReward.coins; state.mmr += pracReward.mmr;
+              checkPassiveAchievements();
+              saveState(); updateHeaderUI();
+              spawnFloatingGain(`+${pracReward.coins} 🪙  +${pracReward.mmr} MMR`);
+              showCustomAlert(
+                `🎉 Все 5 сложных радиограмм за 12 часов выполнены!\n\nВознаграждение за цикл:\n+${pracReward.coins} 🪙 и +${pracReward.mmr} MMR!`,
+                '📡 ПРАКТИКА СВЯЗИ (5/5)'
+              );
+              startMatch('train');
+              return;
+            } else {
+              showCustomAlert(
+                `📻 Длинная радиограмма передана (${state.practiceCompletedCount}/5)!\nОсталось пройти ещё ${5 - state.practiceCompletedCount} до бонуса +${pracReward.coins} 🪙 и +${pracReward.mmr} MMR.`,
+                '📡 ПРАКТИКА СВЯЗИ'
+              );
+              setNewTargetWord();
+              return;
+            }
+          }
+
+          if (match.mode === 'sprint') {
+            match.sprintWordsCount++;
+            showScreenToast(`⚡ СЛОВ В СПРИНТЕ: ${match.sprintWordsCount}`);
+            setNewTargetWord();
+            return;
+          }
+
+          if (match.inMatch && match.myScore >= 1200) {
+            document.getElementById('myScore').innerText = match.myScore;
+            updateLinkProgressBars();
+            finishMatch(true);
+            return;
+          }
+          setNewTargetWord();
+        }
+      } else {
+        match.mistakesInWord++;
+        match.combo = 1.0;
+        updateComboUI();
+        match.typedMorse = '';
+        playTone(240, 220);
+        if (screen) {
+          clearTimeout(errorShakeTimer);
+          screen.classList.remove('error-shake');
+          void screen.offsetWidth;
+          screen.classList.add('error-shake');
+          errorShakeTimer = setTimeout(() => {
+            screen.classList.remove('error-shake');
+          }, 320);
+        }
+        if (match.mode === 'link') {
+          showScreenToast('СБОЙ', true);
+        } else {
+          match.myScore = Math.max(0, match.myScore - 2);
+          state.mmr = Math.max(0, (state.mmr ?? 0) - 2);
+          saveState(); updateHeaderUI();
+          showScreenToast('СБОЙ (-2 MMR)', true);
+        }
+      }
+
+      document.getElementById('myScore').innerText = match.myScore;
+      updateComboUI();
+      if (match.mode === 'link') updateLinkProgressBars();
+      updateScreenDisplay();
+    }
+
+    let pendingModeSwitch = null;
+
+    function forfeitCurrentLinkMatch() {
+      clearInterval(match.oppInterval);
+      match.inMatch = false;
+      match.botDisconnectAt = null;
+      state.mmr = Math.max(0, (state.mmr ?? 0) - 10);
+      saveState();
+      updateHeaderUI();
+      spawnFloatingGain('💥 Обрыв: -10 MMR');
+      showScreenToast('💥 ОБРЫВ СВЯЗИ: ПОРАЖЕНИЕ (-10 MMR)', true);
+    }
+
+    function requestSwitchMode(targetMode, tabBtn = null) {
+      if (match.searching) cancelMatchSearch(false);
+
+      const isPracticeActive = match.inMatch && match.mode === 'practice';
+      const isLinkActive = match.inMatch && !match.searching && match.mode === 'link';
+
+      if (isPracticeActive) {
+        pendingModeSwitch = { type: 'mode', val: targetMode, btn: tabBtn };
+        showCustomConfirm(
+          'Вы ещё не закончили длинную радиограмму в «Практике связи».\nОставить задачу?',
+          () => { match.inMatch = false; executeModeSwitch(pendingModeSwitch); },
+          '📡 ОСТАВИТЬ ЗАДАЧУ', 'Оставить', 'Сделать'
+        );
+        return;
+      }
+
+      if (isLinkActive) {
+        pendingModeSwitch = { type: 'mode', val: targetMode, btn: tabBtn };
+        showCustomConfirm(
+          'Соперник уже в эфире! При обрыве связи сопернику засчитается автоматическая победа, а вам — поражение (-10 MMR).',
+          () => { forfeitCurrentLinkMatch(); executeModeSwitch(pendingModeSwitch); },
+          '📡 ОБОРВАТЬ СВЯЗЬ?', 'Оборвать', 'Связь'
+        );
+        return;
+      }
+
+      executeModeSwitch({ type: 'mode', val: targetMode, btn: tabBtn });
+    }
+
+    function requestTabSwitch(tabId, btn) {
+      if (match.searching) cancelMatchSearch(false);
+
+      const isPracticeActive = match.inMatch && match.mode === 'practice';
+      const isLinkActive = match.inMatch && !match.searching && match.mode === 'link';
+
+      if (isPracticeActive) {
+        pendingModeSwitch = { type: 'tab', val: tabId, btn: btn };
+        showCustomConfirm(
+          'Вы ещё не закончили радиограмму в «Практике связи».\nОставить задачу?',
+          () => { match.inMatch = false; executeModeSwitch(pendingModeSwitch); },
+          '📡 ОСТАВИТЬ ЗАДАЧУ', 'Оставить', 'Сделать'
+        );
+        return;
+      }
+
+      if (isLinkActive) {
+        pendingModeSwitch = { type: 'tab', val: tabId, btn: btn };
+        showCustomConfirm(
+          'Соперник уже в эфире! При обрыве связи сопернику засчитается автоматическая победа, а вам — поражение (-10 MMR).',
+          () => { forfeitCurrentLinkMatch(); executeModeSwitch(pendingModeSwitch); },
+          '📡 ОБОРВАТЬ СВЯЗЬ?', 'Оборвать', 'Связь'
+        );
+        return;
+      }
+
+      executeModeSwitch({ type: 'tab', val: tabId, btn: btn });
+    }
+
+    function executeModeSwitch(req) {
+      if (!req) return;
+      if (req.type === 'tab') switchTab(req.val, req.btn);
+      else {
+        if (req.val === 'pot') openPotLobby();
+        else if (req.val === 'practice') openPracticeModal();
+        else startMatch(req.val);
+      }
+    }
+
+    function openPracticeModal() {
+      checkPracticeCycleReset();
+      const completed = state.practiceCompletedCount || 0;
+      const remMs = Math.max(0, PRACTICE_RESET_INTERVAL_MS - (Date.now() - (state.practiceStartTime || Date.now())));
+      const remH = Math.floor(remMs / 3600000);
+      const remM = Math.floor((remMs % 3600000) / 60000);
+      const pracReward = applyClassicRewards(45, 10);
+
+      if (completed >= 5) {
+        showCustomAlert(
+          `Вы уже выполнили все 5/5 заданий в этом 12-часовом цикле!\nНовые 5 заданий появятся через: ${remH} ч ${remM} мин.`,
+          '📡 ПРАКТИКА СВЯЗИ'
+        );
+        return;
+      }
+
+      showCustomConfirm(
+        `Заданий в цикле: ${completed} / 5\nДо сброса таймера (12ч): ${remH} ч ${remM} мин\nДлинные предложения: 8–10 слов\nБонус за все 5 заданий: +${pracReward.coins} 🪙 и +${pracReward.mmr} MMR!`,
+        () => startMatch('practice'),
+        '📡 ПРАКТИКА СВЯЗИ', 'Сделать', 'Отмена', null, true
+      );
+    }
+
+    function cancelMatchSearch(returnToTrain = true) {
+      clearTimeout(match.searchTimeout);
+      clearInterval(match.searchStepInterval);
+      match.searching = false;
+      match.inMatch = false;
+      document.getElementById('matchLoader').classList.remove('active');
+      if (returnToTrain) startMatch('train');
+    }
+
+    function startMatch(mode, friendName = null) {
+      clearTimeout(match.searchTimeout);
+      clearInterval(match.searchStepInterval);
+      clearInterval(match.sprintInterval);
+      clearInterval(match.oppInterval);
+
+      const playCard = document.getElementById('arenaPlayCard');
+      if (playCard) playCard.style.display = 'flex';
+
+      document.getElementById('potLobbyCard').style.display = 'none';
+      document.getElementById('morsePlayArea').style.display = 'flex';
+
+      setActiveArenaModeButton(mode === 'link' ? 'link' : 'train');
+
+      if (mode === 'sprint') {
+        switchTab('arena', document.querySelectorAll('.nav-btn')[0]);
+      }
+
+      match.mode = mode;
+      match.coopBoost = friendName ? 1.15 : 1.0;
+      match.myScore = 0;
+      match.oppScore = 0;
+      match.botDisconnectAt = null;
+      match.combo = 1.0;
+      match.mistakesInWord = 0;
+      match.sprintWordsCount = 0;
+      updateComboUI();
+
+      const vsBanner = document.getElementById('vsBannerBox');
+      const soloBanner = document.getElementById('soloModeBanner');
+      const linkBars = document.getElementById('linkProgressBars');
+      const bottomControls = document.getElementById('arenaBottomControls');
+      const skipWordBtn = document.getElementById('skipWordBtn');
+
+      if (mode === 'link') {
+        vsBanner.style.display = 'flex';
+        soloBanner.style.display = 'none';
+        if (linkBars) linkBars.style.display = 'flex';
+        if (skipWordBtn) skipWordBtn.style.display = 'none';
+        if (bottomControls) bottomControls.classList.add('link-centered');
+      } else if (mode === 'sprint') {
+        vsBanner.style.display = 'none';
+        soloBanner.style.display = 'flex';
+        if (linkBars) linkBars.style.display = 'none';
+        if (skipWordBtn) skipWordBtn.style.display = 'flex';
+        if (bottomControls) bottomControls.classList.remove('link-centered');
+        document.getElementById('soloModeTitle').innerText = '⚡ СПРИНТ';
+        document.getElementById('soloModeTimer').innerText = '⏱️ 45 сек';
+      } else {
+        vsBanner.style.display = 'none';
+        soloBanner.style.display = 'none';
+        if (linkBars) linkBars.style.display = 'none';
+        if (skipWordBtn) skipWordBtn.style.display = 'flex';
+        if (bottomControls) bottomControls.classList.remove('link-centered');
+      }
+
+      document.getElementById('myScore').innerText = '0';
+      document.getElementById('oppScore').innerText = '0';
+      updateLinkProgressBars();
+
+      const labels = {
+        'train': '🛡️ УЧЕНИЯ • ТРЕНИРОВКА',
+        'practice': `📡 ПРАКТИКА (${(state.practiceCompletedCount || 0) + 1}/5)`,
+        'link': '📡 СВЯЗЬ • ПЕРЕДАЧА',
+        'sprint': '⚡ СПРИНТ • 45 СЕКУНД'
+      };
+      document.getElementById('phaseLabel').innerText = labels[mode] || '🛡️ УЧЕНИЯ';
+
+      const loader = document.getElementById('matchLoader');
+      const loaderText = document.getElementById('loaderStatusText');
+      const loaderSub = document.getElementById('loaderSubText');
+
+      if (mode === 'link') {
+        match.searching = true;
+        match.inMatch = false;
+        loader.classList.add('active');
+        document.getElementById('matchStatus').innerText = '🔍 ПОИСК...';
+
+        let secWaited = 0;
+        loaderText.innerText = '📡 ПОИСК РЕАЛЬНОГО СОПЕРНИКА...';
+        loaderSub.innerText = `Сканирование эфира (${secWaited} сек)...`;
+
+        match.searchStepInterval = setInterval(() => {
+          secWaited++;
+          loaderSub.innerText = `Сканирование частоты под ваш уровень (${secWaited} сек)...`;
+        }, 1000);
+
+        const waitMs = Math.floor(Math.random() * 4000) + 3500;
+        match.searchTimeout = setTimeout(() => {
+          clearInterval(match.searchStepInterval);
+          if (!match.searching) return;
+          match.searching = false;
+          loader.classList.remove('active');
+
+          match.inMatch = true;
+          if (friendName) {
+            document.getElementById('oppName').innerText = friendName;
+            document.getElementById('oppAvatar').innerText = '👥';
+          } else {
+            pickBalancedOpponent();
+          }
+          document.getElementById('matchStatus').innerText = '🔥 В ЭФИРЕ';
+          setNewTargetWord();
+          runOpponentInterval();
+          saveState();
+          updateHeaderUI();
+        }, waitMs);
+      } else {
+        match.searching = false;
+        match.inMatch = (mode === 'practice' || mode === 'sprint');
+        loader.classList.remove('active');
+        setNewTargetWord();
+        if (mode === 'sprint') startSprintTimer();
+      }
+      saveState();
+      updateHeaderUI();
+    }
+
+    function startSprintTimer() {
+      clearInterval(match.sprintInterval);
+      match.sprintSecondsLeft = 45;
+      const timerEl = document.getElementById('soloModeTimer');
+      match.sprintInterval = setInterval(() => {
+        match.sprintSecondsLeft--;
+        if (timerEl) timerEl.innerText = `⏱️ ${match.sprintSecondsLeft}с | Слов: ${match.sprintWordsCount}`;
+        if (match.sprintSecondsLeft <= 0) {
+          clearInterval(match.sprintInterval);
+          match.inMatch = false;
+          const baseCoins = state.isVip ? 25 : 15;
+          const baseMmr = state.isVip ? 4 : 3;
+          const sprintReward = applyClassicRewards(baseCoins, baseMmr);
+          state.coins += sprintReward.coins;
+          state.mmr += sprintReward.mmr;
+          checkPassiveAchievements();
+          saveState(); updateHeaderUI();
+          spawnFloatingGain(`+${sprintReward.coins} 🪙  +${sprintReward.mmr} MMR`);
+          showCustomConfirm(
+            `⚡ Спринт окончен!\nСлов: ${match.sprintWordsCount}\nНаграда: +${sprintReward.coins} 🪙 и +${sprintReward.mmr} MMR`,
+            () => startMatch('train'),
+            '⚡ СПРИНТ ОКОНЧЕН',
+            'Выйти',
+            'Продолжить',
+            () => startMatch('sprint'),
+            false,
+            true
+          );
+        }
+      }, 1000);
+    }
+
+    /* ХОД СОПЕРНИКА ПО РЕАЛЬНОМУ ВРЕМЕНИ (НЕ ЗАМИРАЕТ В ФОНЕ) + 19% ШАНС ОБРЫВА СВЯЗИ */
+    function stepOpponentProgress() {
+      if (!match.inMatch || match.mode !== 'link') return;
+      const now = Date.now();
+      const prevTime = match.oppLastTickTime || now;
+      const effectiveNow = (match.botDisconnectAt && now >= match.botDisconnectAt)
+        ? match.botDisconnectAt
+        : now;
+      const elapsedSec = Math.max(0, (effectiveNow - prevTime) / 1000);
+
+      if (elapsedSec > 0) {
+        const jitter = elapsedSec > 3 ? 1.0 : (0.75 + Math.random() * 0.5);
+        match.oppScore = Math.min(1200, match.oppScore + Math.round(elapsedSec * match.oppPointsPerSec * jitter));
+        match.oppLastTickTime = effectiveNow;
+        document.getElementById('oppScore').innerText = match.oppScore;
+        updateLinkProgressBars();
+      }
+
+      if (match.oppScore >= 1200) {
+        finishMatch(false);
+        return;
+      }
+
+      if (match.botDisconnectAt && now >= match.botDisconnectAt) {
+        finishMatch(true, 'opponent_disconnect');
+      }
+    }
+
+    function runOpponentInterval() {
+      clearInterval(match.oppInterval);
+      if (match.mode === 'link') {
+        const myLvl = Math.floor((state.mmr ?? 0) / 250) + 1;
+        const baseStep = Math.min(38, 16 + myLvl * 3);
+        match.oppPointsPerSec = (baseStep + 9) / 1.35;
+        match.oppLastTickTime = Date.now();
+        match.botDisconnectAt = Math.random() < 0.19
+          ? Date.now() + (6000 + Math.floor(Math.random() * 18000))
+          : null;
+
+        match.oppInterval = setInterval(stepOpponentProgress, 650);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && match.inMatch && match.mode === 'link') {
+        stepOpponentProgress();
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (match.inMatch && match.mode === 'link') {
+        stepOpponentProgress();
+      }
+    });
+
+    function finishMatch(win, reason = 'normal') {
+      match.inMatch = false;
+      match.searching = false;
+      match.botDisconnectAt = null;
+      clearInterval(match.oppInterval);
+      document.getElementById('matchStatus').innerText = win ? '🏆 ПОБЕДА!' : '💥 ПОРАЖЕНИЕ';
+
+      if (win) {
+        state.wins++;
+        if (match.mode === 'link') {
+          if (match.oppScore >= 1000) addAchievementProgress('sos', 1);
+          if (!state.twoButtonMode) addAchievementProgress('oldschool', 1);
+          const linkReward = applyClassicRewards(state.isVip ? 35 : 25, state.isVip ? 23 : 20);
+          const winCoins = linkReward.coins;
+          const winMmr = linkReward.mmr;
+          state.coins += winCoins; state.mmr += winMmr;
+          checkPassiveAchievements();
+          saveState(); updateHeaderUI();
+          spawnFloatingGain(`+${winCoins} 🪙  +${winMmr} MMR`);
+          const modeBonusNote = !state.twoButtonMode ? '\n(с бонусом классического ввода +20% 🪙 / +5% MMR)' : '';
+          const oppName = document.getElementById('oppName').innerText;
+
+          if (reason === 'opponent_disconnect') {
+            showCustomConfirm(
+              `📡 Соперник ${oppName} оборвал связь и покинул эфир!\nВам засчитана автоматическая победа.\nНаграда: +${winCoins} 🪙 и +${winMmr} MMR${modeBonusNote}`,
+              () => startMatch('train'),
+              '📡 СОПЕРНИК ОБОРВАЛ СВЯЗЬ',
+              'Выйти',
+              'Связь',
+              () => startMatch('link'),
+              false,
+              true
+            );
+            return;
+          }
+
+          showCustomConfirm(
+            `📡 Победа в режиме «Связь» над ${oppName}!\nНаграда: +${winCoins} 🪙 и +${winMmr} MMR${modeBonusNote}`,
+            () => startMatch('train'),
+            '📡 ПОБЕДА В СВЯЗИ',
+            'Выйти',
+            'Связь',
+            () => startMatch('link'),
+            false,
+            true
+          );
+          return;
+        }
+      } else {
+        state.mmr = Math.max(0, (state.mmr ?? 0) - 10);
+        saveState(); updateHeaderUI();
+        if (match.mode === 'link') {
+          showCustomConfirm(
+            `Соперник ${document.getElementById('oppName').innerText} завершил передачу раньше!\n-10 MMR`,
+            () => startMatch('train'),
+            '💥 ПОРАЖЕНИЕ',
+            'Выйти',
+            'Связь',
+            () => startMatch('link'),
+            false,
+            true
+          );
+          return;
+        }
+        showCustomAlert(`Соперник ${document.getElementById('oppName').innerText} завершил передачу раньше!\n-10 MMR`, '💥 ПОРАЖЕНИЕ');
+      }
+      saveState(); updateHeaderUI();
+    }
+
+    function openPotLobby() {
+      clearTimeout(match.searchTimeout);
+      clearInterval(match.searchStepInterval);
+      clearInterval(match.sprintInterval);
+      clearInterval(match.oppInterval);
+
+      match.inMatch = false;
+      match.searching = false;
+      match.botDisconnectAt = null;
+      match.mode = 'pot';
+      document.getElementById('matchLoader').classList.remove('active');
+      document.getElementById('soloModeBanner').style.display = 'none';
+
+      setActiveArenaModeButton('pot');
+      document.getElementById('potLobbyCard').style.display = 'flex';
+      const playCard = document.getElementById('arenaPlayCard');
+      if (playCard) playCard.style.display = 'none';
+    }
+
+    async function playTargetAudio() {
+      const dict = getDict();
+      const screen = document.getElementById('morseScreen');
+      const sp = state.audioSpeed || 1.0;
+      for (const ch of match.currentWord) {
+        if (ch === ' ') { await new Promise(r => setTimeout(r, 250 / sp)); continue; }
+        const code = dict[ch] || '';
+        for (const s of code) {
+          const dur = Math.round((s === '.' ? 80 : 220) / sp);
+          screen.classList.add('flash'); playTone(dur); triggerHaptic(s === '.' ? 'dot' : 'dash');
+          await new Promise(r => setTimeout(r, dur));
+          screen.classList.remove('flash');
+          await new Promise(r => setTimeout(r, Math.round(90 / sp)));
+        }
+        await new Promise(r => setTimeout(r, Math.round(220 / sp)));
+      }
+    }
+
+    /* МИНИ-ИГРА РАДИОПЕРЕХВАТ ЭФИРА В АКАДЕМИИ */
+    let currentInterceptWord = '';
+    function generateInterceptMission() {
+      const pool = state.lang === 'EN' ? WORDS_EN : WORDS_RU;
+      currentInterceptWord = pool[Math.floor(Math.random() * pool.length)];
+      const dict = getDict();
+      const morseStr = currentInterceptWord.split('').map(ch => formatVisualMorse(dict[ch] || '')).join('   ');
+      const tape = document.getElementById('interceptMorseTape');
+      if (tape) tape.innerText = morseStr;
+      const inp = document.getElementById('interceptGuessInput');
+      if (inp) inp.value = '';
+    }
+
+    async function playInterceptAudio() {
+      if (!currentInterceptWord) generateInterceptMission();
+      const dict = getDict();
+      for (const ch of currentInterceptWord) {
+        const code = dict[ch] || '';
+        for (const s of code) {
+          const dur = s === '.' ? 75 : 210;
+          playTone(dur); triggerHaptic(s === '.' ? 'dot' : 'dash');
+          await new Promise(r => setTimeout(r, dur + 85));
+        }
+        await new Promise(r => setTimeout(r, 210));
+      }
+    }
+
+    function checkInterceptGuess() {
+      const inp = document.getElementById('interceptGuessInput');
+      if (!inp) return;
+      const val = inp.value.trim().toUpperCase();
+      if (!val) {
+        showCustomAlert('Введите расшифрованное слово в поле ввода!', '🕵️ РАДИОПЕРЕХВАТ');
+        return;
+      }
+      if (val === currentInterceptWord) {
+        state.coins += 50;
+        state.mmr += 20;
+        state.interceptsSolved = (state.interceptsSolved || 0) + 1;
+        addAchievementProgress('decoder', 1);
+        checkPassiveAchievements();
+        saveState();
+        updateHeaderUI();
+        spawnFloatingGain('+50 🪙  +20 MMR');
+        showCustomAlert(`🔓 Блестящая дешифровка! Слово «${currentInterceptWord}» подтверждено.\nНаграда: +50 🪙 и +20 MMR!`, '🕵️ РАДИОПЕРЕХВАТ');
+        generateInterceptMission();
+      } else {
+        playTone(220, 220);
+        showCustomAlert(`✕ Неверно! Проверьте код Морзе по справочнику на вкладке «📚 Алфавит» и попробуйте ещё раз.`, '🕵️ ОШИБКА ДЕШИФРОВКИ');
+      }
+    }
+
+    function getRankNameByMmr(mmr) {
+      if (mmr >= 2000) return 'Флагман';
+      if (mmr >= 1200) return 'Мастер';
+      if (mmr >= 600) return 'Опытный';
+      return 'Новичок';
+    }
+
+    function renderTop100() {
+      const container = document.getElementById('topLeaderList');
+      const bannerEl = document.getElementById('myRankPlaceBanner');
+      const footerEl = document.getElementById('myRankFooter');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const myMmr = state.mmr ?? 0;
+      const myAvatar = (tgUserName || 'M')[0].toUpperCase();
+
+      const fullList = GLOBAL_LADDER_BASE.map(item => Object.assign({}, item));
+      fullList.push({ name: tgUserName, mmr: myMmr, vip: state.isVip, avatar: myAvatar, isMe: true });
+      fullList.sort((a, b) => (b.mmr - a.mmr) || (b.isMe ? 1 : -1));
+
+      const myPlace = fullList.findIndex(x => x.isMe) + 1;
+      const top100CutoffMmr = fullList[99] ? fullList[99].mmr : 640;
+
+      checkPassiveAchievements();
+      if (bannerEl) bannerEl.innerText = `Место: #${myPlace}`;
+
+      const top100List = fullList.slice(0, 100);
+      top100List.forEach((item, idx) => {
+        const place = idx + 1;
+        const lvl = Math.floor(item.mmr / 250) + 1;
+        const rName = getRankNameByMmr(item.mmr);
+
+        const row = document.createElement('div');
+        let cls = 'leader-row';
+        if (place === 1) cls += ' top-1';
+        else if (place === 2) cls += ' top-2';
+        else if (place === 3) cls += ' top-3';
+        if (item.isMe) cls += ' me';
+        row.className = cls;
+        if (item.isMe) row.id = 'myTopRowItem';
+
+        const medal = place === 1 ? '🥇' : (place === 2 ? '🥈' : (place === 3 ? '🥉' : `#${place}`));
+        const vipBadgeHtml = item.vip ? `<span class="vip-tag" style="margin-left:4px;">VIP</span>` : '';
+        const youBadgeHtml = item.isMe ? `<span style="font-size:10px; color:var(--success); margin-left:4px;">(Вы)</span>` : '';
+
+        row.innerHTML = `
+          <div class="leader-left">
+            <div class="rank-num">${medal}</div>
+            <div class="avatar-circle ${item.vip ? 'vip-frame' : ''}" style="width:32px;height:32px;font-size:13px;">
+              ${item.avatar && item.isMe && tgPhotoUrl ? `<img src="${tgPhotoUrl}" alt="">` : item.avatar}
+            </div>
+            <div style="min-width:0;">
+              <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                ${item.name}${vipBadgeHtml}${youBadgeHtml}
+              </div>
+              <div class="leader-sub">УР. ${lvl} • ${rName}</div>
+            </div>
+          </div>
+          <div style="font-weight:800; color:var(--accent); flex-shrink:0;">${item.mmr} MMR</div>
+        `;
+        container.appendChild(row);
+      });
+
+      if (footerEl) {
+        const myLvl = Math.floor(myMmr / 250) + 1;
+        const myRankTitle = getRankNameByMmr(myMmr);
+        const needForTop100 = Math.max(0, top100CutoffMmr - myMmr + 1);
+        const subStatus = myPlace <= 100
+          ? `🔥 Вы в мировом Топ-100! (УР. ${myLvl} • ${myRankTitle})`
+          : `До входа в Топ-100: +${needForTop100} MMR (УР. ${myLvl})`;
+
+        footerEl.innerHTML = `
+          <div class="leader-left">
+            <div class="rank-num" style="color:var(--success);">#${myPlace}</div>
+            <div class="avatar-circle ${state.isVip ? 'vip-frame' : ''}" style="width:32px;height:32px;font-size:13px;">
+              ${tgPhotoUrl ? `<img src="${tgPhotoUrl}" alt="">` : myAvatar}
+            </div>
+            <div style="min-width:0;">
+              <div style="font-weight:800; color:var(--text-main);">
+                ${tgUserName} <span style="font-size:10px; color:var(--success);">(Ваше место)</span>
+              </div>
+              <div class="leader-sub">${subStatus}</div>
+            </div>
+          </div>
+          <div style="font-weight:900; color:var(--accent); flex-shrink:0;">${myMmr} MMR</div>
+        `;
+      }
+    }
+
+    function scrollToMyRank() {
+      const myRow = document.getElementById('myTopRowItem');
+      const container = document.getElementById('topLeaderList');
+      if (myRow && container) {
+        myRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        const myMmr = state.mmr ?? 0;
+        const fullList = GLOBAL_LADDER_BASE.map(item => Object.assign({}, item));
+        fullList.push({ name: tgUserName, mmr: myMmr, isMe: true });
+        fullList.sort((a, b) => (b.mmr - a.mmr) || (b.isMe ? 1 : -1));
+        const myPlace = fullList.findIndex(x => x.isMe) + 1;
+        const cutoff = fullList[99] ? fullList[99].mmr : 640;
+        const diff = Math.max(1, cutoff - myMmr + 1);
+        showCustomAlert(
+          `Ваше текущее место в мировом эфире: #${myPlace} (${myMmr} MMR).\n\nВ списке отображаются первые 100 радистов (#1–#100).\nЧтобы войти в Топ-100, наберите ещё +${diff} MMR!`,
+          '🏆 ВАШЕ МЕСТО В ТОПЕ'
+        );
+      }
+    }
+
+    function renderReferrals() {
+      const refLvl = state.achProgress?.referrals || 0;
+      const countEl = document.getElementById('refCountText');
+      if (countEl) countEl.innerText = refLvl;
+      const list = document.getElementById('refFriendsList');
+      list.innerHTML = '';
+      if (!state.referrals || state.referrals.length === 0) {
+        list.innerHTML = `<div style="text-align:center; padding:18px 10px; font-size:12px; color:var(--text-muted);">Пока нет приглашённых друзей. Поделитесь ссылкой и получите +70 🪙 за каждого!</div>`;
+        return;
+      }
+      state.referrals.forEach(fr => {
+        const row = document.createElement('div'); row.className = 'leader-row';
+        row.innerHTML = `<div class="leader-left"><div class="avatar-circle" style="width:32px;height:32px;font-size:13px;">${fr.avatar}</div><div style="font-weight:700;">${fr.name}</div></div><div style="font-weight:800; color:var(--accent); font-size:11px; flex-shrink:0;">${fr.mmr ?? 0} MMR</div>`;
+        list.appendChild(row);
+      });
+    }
+
+    function inviteFriendRef() {
+      if (!state.achProgress) state.achProgress = Object.assign({}, defaultAchProgress);
+      state.achProgress.referrals = (state.achProgress.referrals || 0) + 1;
+      const lvl = state.achProgress.referrals;
+      const candidate = REALISTIC_PLAYERS_POOL[(lvl + 3) % REALISTIC_PLAYERS_POOL.length];
+      state.referrals.unshift({
+        name: `${candidate.name}_${lvl}`,
+        mmr: lvl * 15,
+        vip: false,
+        avatar: candidate.av
+      });
+      state.coins += 70;
+      saveState();
+      renderReferrals();
+      renderProfileAchievements();
+      updateHeaderUI();
+      spawnFloatingGain(`👥 Реферал LVL ${lvl}: +70 🪙`);
+      showCustomAlert(`📲 Друг принял приглашение!\nДостижение обновлено: 👥 Реферал LVL ${lvl}\nНаграда: +70 🪙!`, '👥 РАДИО-БРАТСТВО');
+    }
+
+    function copyRefLink() {
+      try { navigator.clipboard?.writeText(window.location.href.split('?')[0]); } catch (e) {}
+      showCustomAlert('🔗 Ссылка скопирована!');
+    }
+
+    function renderAcademy() {
+      const dict = getDict();
+      const mnems = getMnemonics();
+      const grid = document.getElementById('academyGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const orderedKeys = state.lang === 'EN'
+        ? ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','1','2','3','4','5','6','7','8','9','0']
+        : ['А','Б','В','Г','Д','Е','Ж','З','И','Й','К','Л','М','Н','О','П','Р','С','Т','У','Ф','Х','Ц','Ч','Ш','Щ','Ы','Ь','Э','Ю','Я','1','2','3','4','5','6','7','8','9','0'];
+
+      orderedKeys.forEach(ch => {
+        const code = dict[ch];
+        if (!code) return;
+        const item = document.createElement('div');
+        item.className = 'dict-item';
+        const chant = mnems[ch] || '';
+        item.innerHTML = `<div class="dict-top-line"><strong>${ch}</strong><code>${formatVisualMorse(code)}</code></div><small>${chant}</small>`;
+        item.onclick = async (e) => {
+          item.classList.add('playing'); spawnSparks(e);
+          for (const s of code) {
+            playTone(s === '.' ? 80 : 220); triggerHaptic(s === '.' ? 'dot' : 'dash');
+            await new Promise(r => setTimeout(r, (s === '.' ? 80 : 220) + 80));
+          }
+          item.classList.remove('playing');
+        };
+        grid.appendChild(item);
+      });
+    }
+
+    function toggleSpyGiftAttach() {
+      state.spyGiftAttach = !state.spyGiftAttach;
+      const btn = document.getElementById('spyGiftToggleBtn');
+      if (btn) {
+        btn.classList.toggle('active', state.spyGiftAttach);
+        btn.innerText = state.spyGiftAttach ? '🎁 Тайник +10 🪙: ВКЛ' : '🎁 Тайник +10 🪙: ВЫКЛ';
+      }
+    }
+
+    function encodeTextToMorse() {
+      const txt = document.getElementById('cipherTextInput').value.toUpperCase();
+      const dict = Object.assign({}, MORSE_EN, MORSE_RU);
+      document.getElementById('cipherMorseInput').value = txt.split('').map(c => c === ' ' ? '/' : (dict[c] || '')).filter(Boolean).join(' ');
+    }
+    function decodeMorseToText() {
+      const morse = document.getElementById('cipherMorseInput').value.trim();
+      const revEn = Object.fromEntries(Object.entries(MORSE_EN).map(([k, v]) => [v, k]));
+      const revRu = Object.fromEntries(Object.entries(MORSE_RU).map(([k, v]) => [v, k]));
+      document.getElementById('cipherTextInput').value = morse.split(' ').map(c => c === '/' ? ' ' : (revEn[c] || revRu[c] || '?')).join('');
+    }
+    async function playCipherMorse() {
+      for (const s of document.getElementById('cipherMorseInput').value) {
+        if (s === '.' || s === '-') {
+          playTone(s === '.' ? 80 : 220); triggerHaptic(s === '.' ? 'dot' : 'dash');
+          await new Promise(r => setTimeout(r, 160));
+        } else { await new Promise(r => setTimeout(r, 120)); }
+      }
+    }
+    function copyCipherMorse() {
+      try { navigator.clipboard?.writeText(document.getElementById('cipherMorseInput').value); } catch (e) {}
+      showCustomAlert('📋 Скопировано!');
+    }
+    function shareSecretMessage() {
+      if (state.spyGiftAttach) {
+        if (state.coins < 10) {
+          showCustomAlert('Недостаточно монет для прикрепления тайника (нужно 10 🪙)!', '🎁 ТАЙНИК');
+          return;
+        }
+        state.coins -= 10;
+        saveState(); updateHeaderUI();
+      }
+      const morseCode = document.getElementById('cipherMorseInput').value || '.... . .-.. .-.. ---';
+      const giftNote = state.spyGiftAttach ? ' (+🎁 Шпионский тайник 10 🪙 внутри!)' : '';
+      const url = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent('📡 Шифрограмма из Морзе Арены' + giftNote + ':\n' + morseCode)}`;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+    }
+
+    function applyTheme(themeClass) {
+      previewThemeClass = null;
+      state.theme = themeClass;
+      document.body.className = themeClass;
+      saveState();
+      updateHeaderUI();
+    }
+
+    function handleThemeCardClick(themeKey) {
+      const t = THEMES_CATALOG.find(item => item.key === themeKey);
+      if (!t) return;
+
+      const isUnlocked = t.vipOnly ? state.isVip : (t.price === 0 || state.unlockedThemes.includes(t.key));
+      const freq = getThemeFrequency(t.key);
+
+      if (isUnlocked) {
+        applyTheme(t.key);
+        playTone(90, freq);
+        return;
+      }
+
+      startThemePreview(t.key);
+      playTone(110, freq);
+
+      if (t.vipOnly) {
+        showCustomAlert(
+          `Предпросмотр стиля «${t.name}» включён на экране!\nЧастота телеграфного ключа: ${freq} Hz.\n\nЭтот стиль открывается с VIP-статусом «Флагман Эфира» (3 месяца).`,
+          '👑 ПРЕДПРОСМОТР VIP-СТИЛЯ'
+        );
+        return;
+      }
+
+      if (state.coins < t.price) {
+        showCustomAlert(
+          `Предпросмотр стиля «${t.name}» включён на экране!\nЧастота телеграфного ключа: ${freq} Hz.\n\nСтоимость: ${t.price} 🪙 (не хватает ${t.price - state.coins} 🪙).`,
+          '🎨 ПРЕДПРОСМОТР СТИЛЯ'
+        );
+        return;
+      }
+
+      showCustomConfirm(
+        `Предпросмотр стиля «${t.name}» включён на экране!\nЧастота телеграфного ключа: ${freq} Hz.\n\nКупить и применить за ${t.price} 🪙?`,
+        () => {
+          state.coins -= t.price;
+          if (!state.unlockedThemes.includes(t.key)) state.unlockedThemes.push(t.key);
+          applyTheme(t.key);
+          spawnFloatingGain(`-${t.price} 🪙`);
+          showCustomAlert(`🔥 Стиль «${t.name}» куплен и активирован!`, '🎨 МАГАЗИН');
+        },
+        '🎨 ПРЕДПРОСМОТР СТИЛЯ',
+        `Купить (${t.price} 🪙)`,
+        'Отмена',
+        null,
+        true
+      );
+    }
+
+    function buyVipStatus() {
+      checkVipExpiration();
+      const baseTime = (state.isVip && state.vipExpiresAt && state.vipExpiresAt > Date.now())
+        ? state.vipExpiresAt
+        : Date.now();
+      const wasActive = state.isVip;
+      state.isVip = true;
+      state.vipExpiresAt = baseTime + VIP_DURATION_MS;
+      const expStr = new Date(state.vipExpiresAt).toLocaleDateString('ru-RU');
+
+      if (!wasActive) applyTheme('theme-cyber');
+      const gotAch = unlockAchievement('vip');
+      saveState(); updateHeaderUI();
+
+      if (wasActive) {
+        showCustomAlert(`👑 VIP-статус продлён ещё на 3 месяца!\nАктивен до: ${expStr}`, '👑 VIP ПРОДЛЁН');
+      } else {
+        showCustomAlert(`👑 VIP-статус активирован на 3 месяца (до ${expStr})!${gotAch ? '\nОткрыто достижение VIP: +200 🪙!' : ''}`, '👑 VIP АКТИВИРОВАН');
+      }
+    }
+
+    function subscribeSponsorChannel() {
+      if (state.sponsorClaimed) { showCustomAlert('Уже получено!'); return; }
+      window.open('https://t.me/telegram', '_blank');
+      setTimeout(() => {
+        state.sponsorClaimed = true;
+        state.coins += 100;
+        const gotAch = unlockAchievement('channel');
+        saveState(); updateHeaderUI();
+        spawnFloatingGain(gotAch ? '+145 🪙' : '+100 🪙');
+        showCustomAlert(`🎉 Бонус за подписку на канал: +100 🪙${gotAch ? '\n+45 🪙 за достижение «Канал эфира»!' : ''}`);
+      }, 3000);
+    }
+
+    function toggleProfileModal(open) {
+      const modal = document.getElementById('profileModal');
+      if (!modal) return;
+      if (open) {
+        checkPassiveAchievements();
+        updateHeaderUI();
+        renderProfileAchievements();
+        modal.classList.add('open');
+      } else {
+        modal.classList.remove('open');
+      }
+    }
+
+    function toggleSettingsModal(open) {
+      const modal = document.getElementById('settingsModal');
+      if (!modal) return;
+      if (open) {
+        updateHeaderUI();
+        modal.classList.add('open');
+      } else {
+        modal.classList.remove('open');
+      }
+    }
+
+    function updateShopThemeButtons() {
+      const grid = document.getElementById('shopThemesGrid');
+      if (!grid) return;
+
+      grid.innerHTML = THEMES_CATALOG.map(t => {
+        const isCurrent = (state.theme || '') === t.key;
+        const isUnlocked = t.vipOnly ? state.isVip : (t.price === 0 || state.unlockedThemes.includes(t.key));
+        let label = '';
+        let extraCls = '';
+
+        if (isCurrent) {
+          label = `✓ ${t.name}`;
+          extraCls = ' equipped-theme';
+        } else if (isUnlocked) {
+          label = `${t.name} (Выбрать)`;
+        } else if (t.vipOnly) {
+          label = `${t.name} (VIP)`;
+        } else {
+          label = `${t.name} (${t.price} 🪙)`;
+        }
+
+        return `<button type="button" class="btn${extraCls}" onclick="handleThemeCardClick('${t.key}')">${label}</button>`;
+      }).join('');
+    }
+
+    function updateHeaderUI() {
+      document.body.className = previewThemeClass !== null ? previewThemeClass : (state.theme || '');
+      syncKeyModeUI();
+      const firstChar = (tgUserName || 'M')[0].toUpperCase();
+      const av = document.getElementById('headerAvatar'), cav = document.getElementById('cardAvatar'), aav = document.getElementById('arenaMyAvatar');
+      if (tgPhotoUrl) {
+        av.innerHTML = `<img src="${tgPhotoUrl}" alt="">`; cav.innerHTML = `<img src="${tgPhotoUrl}" alt="">`; aav.innerHTML = `<img src="${tgPhotoUrl}" alt="">`;
+      } else {
+        document.getElementById('headerAvatarText').innerText = firstChar; cav.innerText = firstChar; aav.innerText = firstChar;
+      }
+      document.getElementById('playerName').innerText = tgUserName; document.getElementById('arenaMyName').innerText = tgUserName;
+      document.getElementById('coinsVal').innerText = state.coins;
+
+      const vipStatusLabel = document.getElementById('vipStatusLabel');
+      const buyVipBtn = document.getElementById('buyVipBtn');
+      if (vipStatusLabel) {
+        if (state.isVip && state.vipExpiresAt) {
+          const daysLeft = Math.max(1, Math.ceil((state.vipExpiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
+          const expDate = new Date(state.vipExpiresAt).toLocaleDateString('ru-RU');
+          vipStatusLabel.innerText = `👑 до ${expDate} (${daysLeft} дн.)`;
+        } else {
+          vipStatusLabel.innerText = 'Не активен';
+        }
+      }
+      if (buyVipBtn) {
+        buyVipBtn.innerText = state.isVip
+          ? '💳 Продлить VIP на 3 мес. (299 ₽)'
+          : '💳 Купить VIP на 3 мес. (299 ₽)';
+      }
+
+      const headerVipTag = document.getElementById('headerVipTag');
+      if (headerVipTag) headerVipTag.style.display = state.isVip ? 'inline-block' : 'none';
+      const cardVipBadge = document.getElementById('cardVipBadge');
+      if (cardVipBadge) cardVipBadge.style.display = state.isVip ? 'inline-block' : 'none';
+      const headerVipCrown = document.getElementById('headerVipCrown');
+      if (headerVipCrown) headerVipCrown.style.display = state.isVip ? 'block' : 'none';
+
+      const practiceText = document.getElementById('practiceStatusText');
+      if (practiceText) {
+        const remMs = Math.max(0, PRACTICE_RESET_INTERVAL_MS - (Date.now() - (state.practiceStartTime || Date.now())));
+        const remH = Math.floor(remMs / 3600000);
+        const remM = Math.floor((remMs % 3600000) / 60000);
+        practiceText.innerHTML = `📻 <strong>Практика:</strong> ${state.practiceCompletedCount || 0}/5 (${remH}ч ${remM}м)`;
+      }
+
+      const mmr = state.mmr ?? 0;
+      const lvl = Math.floor(mmr / 250) + 1;
+      const pct = Math.round(((mmr % 250) / 250) * 100);
+      document.getElementById('headerLevelText').innerText = `УР. ${lvl}`;
+      document.getElementById('headerXpPercent').innerText = `${pct}%`;
+      document.getElementById('headerLevelBar').style.width = `${pct}%`;
+
+      const rank = getRankNameByMmr(mmr);
+      document.getElementById('rankBadge').innerHTML = `${rank}<br>(${mmr} MMR)`;
+
+      document.getElementById('cardPlayerId').innerText = state.playerId;
+      document.getElementById('cardName').innerText = tgUserName;
+      document.getElementById('cardRegDate').innerText = state.regDate;
+      document.getElementById('cardWins').innerText = state.wins;
+      document.getElementById('cardWords').innerText = state.wordsCompleted;
+      document.getElementById('cardMmr').innerText = mmr;
+
+      const mnemBtn = document.getElementById('mnemonicToggleBtn');
+      if (mnemBtn) mnemBtn.classList.toggle('active', !!state.showMnemonics);
+      const blindBtn = document.getElementById('blindModeBtn');
+      if (blindBtn) blindBtn.classList.toggle('active', !!state.blindMode);
+
+      const speedBtn = document.getElementById('speedToggleBtn');
+      if (speedBtn) speedBtn.innerText = `⏩ ${(state.audioSpeed || 1.0).toFixed(1)}x`;
+
+      const freqEl = document.getElementById('freqDisplay');
+      if (freqEl) freqEl.innerText = `CW ${getThemeFrequency()} Hz`;
+
+      const intSolved = document.getElementById('interceptSolvedVal');
+      if (intSolved) intSolved.innerText = state.interceptsSolved || 0;
+
+      const langBtn = document.getElementById('langBtn');
+      if (langBtn) langBtn.innerText = `🌐 Алфавит: ${state.lang}`;
+      const acadLangQuickBtn = document.getElementById('acadLangQuickBtn');
+      if (acadLangQuickBtn) acadLangQuickBtn.innerText = `🌐 ${state.lang}`;
+      const soundBtn = document.getElementById('soundModeBtn');
+      if (soundBtn) soundBtn.innerText = state.soundEnabled ? '🔊 Звук ключа: ВКЛ' : '🔇 Звук ключа: ВЫКЛ';
+      const noiseBtn = document.getElementById('staticNoiseBtn');
+      if (noiseBtn) noiseBtn.innerText = `📻 Шум рации: ${state.staticNoise ? 'ВКЛ' : 'ВЫКЛ'}`;
+
+      renderProfileAchievements();
+      updateShopThemeButtons();
+      if (document.getElementById('tab-top')?.classList.contains('active')) {
+        renderTop100();
+      }
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (tabId === 'top') renderTop100();
+      if (tabId === 'refs') renderReferrals();
+      if (tabId === 'shop') updateShopThemeButtons();
+    }
+
+    /* ПОДДЕРЖКА КЛАВИАТУРЫ НА ПК */
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+      if (e.repeat) return;
+      if (e.key === '.' || e.key === 'f' || e.key === 'F' || e.key === 'ArrowLeft') {
+        const b = document.getElementById('btnDot');
+        if (b) handleKeyVisual(b, '.', null);
+      } else if (e.key === '-' || e.key === 'j' || e.key === 'J' || e.key === 'ArrowRight') {
+        const b = document.getElementById('btnDash');
+        if (b) handleKeyVisual(b, '-', null);
+      }
+    });
+    window.addEventListener('keyup', () => {
+      document.getElementById('btnDot')?.classList.remove('pressed');
+      document.getElementById('btnDash')?.classList.remove('pressed');
+    });
+
+    checkPassiveAchievements(true);
+    pickBalancedOpponent();
+    renderAcademy();
+    generateInterceptMission();
+    renderTop100();
+    renderReferrals();
+    renderProfileAchievements();
+    setNewTargetWord();
+    updateHeaderUI();
+    startMatch('train');
+    setTimeout(checkDailyLoginReward, 1600);
+  </script>
+<script src="/client-api.js"></script>
+</body>
+</html>
