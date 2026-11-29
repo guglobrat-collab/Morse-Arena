@@ -114,7 +114,7 @@
     } catch (e) {}
   }
 
- // Реальные реферальные ссылки
+  // Реальные реферальные ссылки
   function getRealRefUrl() {
     const botUser = (serverConfig.botUsername || '').replace(/^@/, '').trim();
     const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
