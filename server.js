@@ -11,6 +11,7 @@ const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const BOT_USERNAME = (process.env.BOT_USERNAME || '').replace(/^@/, '');
 const CHANNEL_USERNAME = process.env.CHANNEL_USERNAME || '';
+const WEBAPP_URL = process.env.WEBAPP_URL || 'https://morse-arena.onrender.com';
 const VIP_STARS_PRICE = Number(process.env.VIP_STARS_PRICE || 150);
 const VIP_DURATION_MS = 90 * 24 * 60 * 60 * 1000; // 3 месяца (90 дней)
 
@@ -120,6 +121,27 @@ let bot = null;
 if (BOT_TOKEN && BOT_TOKEN !== 'СЮДА_ТОКЕН_ОТ_BOTFATHER') {
   bot = new TelegramBot(BOT_TOKEN, { polling: true });
 
+  bot.onText(/^\/start(?:\s+(.+))?/, (msg, match) => {
+    const chatId = msg.chat.id;
+    const startPayload = (match && match[1] ? match[1] : '').trim();
+    const refMatch = startPayload.match(/^ref_(.+)$/);
+
+    if (msg.from) {
+      getOrCreateUser(msg.from, refMatch ? refMatch[1] : null);
+    }
+
+    bot.sendMessage(
+      chatId,
+      '📡 *Морзе Арена* — тренируй скорость азбуки Морзе, соревнуйся в рейтинге и зови друзей!',
+      {
+        parse_mode: 'Markdown',
+        reply_markup: {
+          inline_keyboard: [[{ text: 'Играть 📡', web_app: { url: WEBAPP_URL } }]]
+        }
+      }
+    ).catch(console.error);
+  });
+
   bot.on('pre_checkout_query', (query) => {
     bot.answerPreCheckoutQuery(query.id, true).catch(console.error);
   });
@@ -153,6 +175,10 @@ if (BOT_TOKEN && BOT_TOKEN !== 'СЮДА_ТОКЕН_ОТ_BOTFATHER') {
 const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 app.post('/api/auth', (req, res) => {
   const { initData, devUserId } = req.body;
