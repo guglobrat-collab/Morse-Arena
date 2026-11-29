@@ -115,22 +115,41 @@
   }
 
   // Реальные реферальные ссылки
+ // Реальные реферальные ссылки
   function getRealRefUrl() {
-    if (serverConfig.botUsername && serverUserId) {
-      return `https://t.me/${serverConfig.botUsername}/app?startapp=ref_${serverUserId}`;
+    const botUser = (serverConfig.botUsername || '').replace(/^@/, '').trim();
+    const tgId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+    const uid = serverUserId || tgId;
+
+    if (botUser && uid) {
+      return `https://t.me/${botUser}?start=ref_${uid}`;
     }
-    return window.location.href.split('?')[0];
+    if (botUser) {
+      return `https://t.me/${botUser}`;
+    }
+    return window.location.href.split('#')[0].split('?')[0];
+  }
+
+  function getInviteText() {
+    return (
+      '📡 Морзе Арена — игра с азбукой Морзе прямо в Telegram!\n' +
+      'Расшифровывай сигналы на скорость, прокачивай реакцию и поднимайся в Топ-100 игроков. Залетай по моей ссылке и забирай бонус 👇'
+    );
   }
 
   window.copyRefLink = function () {
     const link = getRealRefUrl();
-    try { navigator.clipboard?.writeText(link); } catch (e) {}
-    showCustomAlert(`🔗 Ваша реферальная ссылка скопирована:\n${link}`, '👥 РЕФЕРАЛЫ');
+    const fullMessage = `${getInviteText()}\n${link}`;
+    try { navigator.clipboard?.writeText(fullMessage); } catch (e) {}
+    showCustomAlert(
+      `✅ Приглашение скопировано!\n\n${getInviteText()}\n\n🔗 ${link}`,
+      '👥 РЕФЕРАЛЫ'
+    );
   };
 
   window.inviteFriendRef = function () {
     const link = getRealRefUrl();
-    const text = '📡 Залетай в Морзе Арену! Соревнуемся в азбуке Морзе!';
+    const text = getInviteText();
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
     if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
       Telegram.WebApp.openTelegramLink(shareUrl);
