@@ -136,7 +136,6 @@
       'Расшифровывай сигналы на скорость, прокачивай реакцию и поднимайся в Топ-100 игроков. Залетай по моей ссылке и забирай бонус 👇'
     );
   }
-
   window.copyRefLink = function () {
     const link = getRealRefUrl();
     const fullMessage = `${getInviteText()}\n${link}`;
